@@ -36,4 +36,4 @@ export const invitationTokenSchema = z
   .string()
   .regex(/^[A-Za-z0-9_-]{43}$/, "Lien d'invitation invalide.");
 
-export const idSchema = z.uuid("Identifiant invalide.");
+export { idSchema } from "@/lib/validation";

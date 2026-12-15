@@ -1,0 +1,125 @@
+/**
+ * Repas : recettes (avec ingrédients et favoris) et planning des repas par jour.
+ */
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  date,
+  foreignKey,
+  index,
+  integer,
+  numeric,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
+import { child } from "@/modules/children/schema";
+import { household } from "@/modules/households/schema";
+import { householdPolicy, idColumn, timestamps } from "@/server/db/rls";
+
+export const recipe = pgTable(
+  "recipe",
+  {
+    id: idColumn(),
+    householdId: uuid("household_id")
+      .notNull()
+      .references(() => household.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    instructions: text("instructions"),
+    prepMinutes: integer("prep_minutes"),
+    servings: integer("servings"),
+    isFavorite: boolean("is_favorite").notNull().default(false),
+    ...timestamps,
+  },
+  (t) => [
+    unique("recipe_household_id_id_key").on(t.householdId, t.id),
+    index("recipe_household_idx").on(t.householdId),
+    householdPolicy("recipe", t.householdId),
+  ],
+);
+
+export const recipeIngredient = pgTable(
+  "recipe_ingredient",
+  {
+    id: idColumn(),
+    householdId: uuid("household_id")
+      .notNull()
+      .references(() => household.id, { onDelete: "cascade" }),
+    recipeId: uuid("recipe_id").notNull(),
+    name: text("name").notNull(),
+    quantity: numeric("quantity", { precision: 10, scale: 2, mode: "number" }),
+    unit: text("unit"),
+    /** Rayon des courses (voir src/modules/shopping/categories.ts). */
+    category: text("category").notNull().default("autre"),
+    ...timestamps,
+  },
+  (t) => [
+    foreignKey({
+      name: "recipe_ingredient_recipe_fk",
+      columns: [t.householdId, t.recipeId],
+      foreignColumns: [recipe.householdId, recipe.id],
+    }).onDelete("cascade"),
+    index("recipe_ingredient_recipe_idx").on(t.householdId, t.recipeId),
+    householdPolicy("recipe_ingredient", t.householdId),
+  ],
+);
+
+export const mealSlot = pgEnum("meal_slot", ["breakfast", "lunch", "snack", "dinner"]);
+export type MealSlot = (typeof mealSlot.enumValues)[number];
+
+export const mealPlanEntry = pgTable(
+  "meal_plan_entry",
+  {
+    id: idColumn(),
+    householdId: uuid("household_id")
+      .notNull()
+      .references(() => household.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    slot: mealSlot("slot").notNull(),
+    /** Recette utilisée ; NULL si repas en texte libre ou recette supprimée. */
+    recipeId: uuid("recipe_id"),
+    label: text("label"),
+    notes: text("notes"),
+    ...timestamps,
+  },
+  (t) => [
+    unique("meal_plan_entry_household_id_id_key").on(t.householdId, t.id),
+    index("meal_plan_entry_day_idx").on(t.householdId, t.day),
+    foreignKey({
+      name: "meal_plan_entry_recipe_fk",
+      columns: [t.householdId, t.recipeId],
+      foreignColumns: [recipe.householdId, recipe.id],
+    }).onDelete("set null"),
+    check("meal_plan_entry_has_content", sql`${t.recipeId} is not null or ${t.label} is not null`),
+    householdPolicy("meal_plan_entry", t.householdId),
+  ],
+);
+
+export const mealPlanEntryChild = pgTable(
+  "meal_plan_entry_child",
+  {
+    householdId: uuid("household_id")
+      .notNull()
+      .references(() => household.id, { onDelete: "cascade" }),
+    entryId: uuid("entry_id").notNull(),
+    childId: uuid("child_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.entryId, t.childId] }),
+    foreignKey({
+      name: "meal_plan_entry_child_entry_fk",
+      columns: [t.householdId, t.entryId],
+      foreignColumns: [mealPlanEntry.householdId, mealPlanEntry.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "meal_plan_entry_child_child_fk",
+      columns: [t.householdId, t.childId],
+      foreignColumns: [child.householdId, child.id],
+    }).onDelete("cascade"),
+    householdPolicy("meal_plan_entry_child", t.householdId),
+  ],
+);

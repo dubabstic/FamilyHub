@@ -15,6 +15,34 @@
       "when": 1797328919488,
       "tag": "0001_grants_and_invitation_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797331390500,
+      "tag": "0002_child_entries",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797331557399,
+      "tag": "0003_calendar",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797331727051,
+      "tag": "0004_meals_and_shopping",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797331991772,
+      "tag": "0005_tasks",
+      "breakpoints": true
     }
   ]
 }

@@ -19,7 +19,7 @@ export async function createHouseholdAction(_prev: FormState, formData: FormData
     return undefined;
   });
   if (!result.ok) return result;
-  redirect("/famille");
+  redirect("/agenda");
 }
 
 export async function renameHouseholdAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -75,5 +75,5 @@ export async function acceptInvitationAction(_prev: FormState, formData: FormDat
     return undefined;
   });
   if (!result.ok) return result;
-  redirect("/famille");
+  redirect("/agenda");
 }

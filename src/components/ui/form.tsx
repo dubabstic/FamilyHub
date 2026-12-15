@@ -69,3 +69,83 @@ export function Card({ title, children }: { title: string; children: ReactNode }
     </section>
   );
 }
+
+const controlClass = "rounded border border-neutral-400 px-3 py-2 text-base";
+
+export function TextArea({ label, name, ...props }: { label: string; name: string } & ComponentProps<"textarea">) {
+  return (
+    <label className="flex flex-col gap-1 text-sm">
+      <span className="font-medium">{label}</span>
+      <textarea name={name} rows={3} className={controlClass} {...props} />
+    </label>
+  );
+}
+
+export function Select({
+  label,
+  name,
+  options,
+  ...props
+}: {
+  label: string;
+  name: string;
+  options: readonly { value: string; label: string }[];
+} & ComponentProps<"select">) {
+  return (
+    <label className="flex flex-col gap-1 text-sm">
+      <span className="font-medium">{label}</span>
+      <select name={name} className={controlClass} {...props}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function CheckboxGroup({
+  label,
+  name,
+  options,
+  defaultValues = [],
+}: {
+  label: string;
+  name: string;
+  options: readonly { value: string; label: string }[];
+  defaultValues?: readonly string[];
+}) {
+  if (options.length === 0) return null;
+  return (
+    <fieldset className="flex flex-col gap-1 text-sm">
+      <legend className="mb-1 font-medium">{label}</legend>
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        {options.map((option) => (
+          <label key={option.value} className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              name={name}
+              value={option.value}
+              defaultChecked={defaultValues.includes(option.value)}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function PageTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-2xl font-semibold">{children}</h1>
+      {aside}
+    </div>
+  );
+}
+
+export function Empty({ children }: { children: ReactNode }) {
+  return <p className="text-sm text-neutral-600">{children}</p>;
+}

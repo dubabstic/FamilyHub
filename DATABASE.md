@@ -35,15 +35,30 @@ fichiers `schema.ts`). Migrations SQL versionnées dans `drizzle/`.
 `familyhub_find_invitation(token_hash)` — `SECURITY DEFINER`, exécutable par `familyhub_app` uniquement.
 Renvoie l'invitation correspondant exactement à l'empreinte, avec le nom du foyer.
 
-## Tables prévues (Phase 3)
+## Tables métier (Phase 3)
 
-| Module | Tables |
-| --- | --- |
-| Enfants | `child_entry` (infos clés, notes, observations) |
-| Agenda | `event`, `event_assignee`, `event_child` |
-| Repas | `recipe`, `recipe_ingredient`, `meal_plan_entry`, `meal_plan_entry_child` |
-| Courses | `shopping_list`, `shopping_item` |
-| Tâches | `task`, `task_series` (récurrence au format RRULE) |
+Toutes : `household_id` + RLS « foyer actif ». Les liens entre tables passent par des clés étrangères
+composites `(household_id, …)` : un lien entre deux foyers est impossible.
+
+| Module | Table | Colonnes principales | Notes |
+| --- | --- | --- | --- |
+| Enfants | `child_entry` | child_id, kind (`key_info`/`note`/`observation`), title, body, occurred_on, author_member_id | supprimée avec l'enfant ; auteur mis à NULL s'il quitte le foyer |
+| Agenda | `event` | title, type (`family`/`personal`/`medical`/`activity`), starts_at, ends_at, all_day, location, notes, created_by_member_id | dates en UTC ; « journée entière » = minuit du foyer |
+| Agenda | `event_assignee` | event_id, member_id | responsables (plusieurs possibles) |
+| Agenda | `event_child` | event_id, child_id | enfants concernés |
+| Repas | `recipe` | name, instructions, prep_minutes, servings, is_favorite | |
+| Repas | `recipe_ingredient` | recipe_id, name, quantity, unit, category (rayon) | |
+| Repas | `meal_plan_entry` | day, slot (`breakfast`/`lunch`/`snack`/`dinner`), recipe_id, label, notes | `label` garde le nom si la recette est supprimée |
+| Repas | `meal_plan_entry_child` | entry_id, child_id | |
+| Courses | `shopping_list` | name, archived_at | une liste « Courses » est créée d'office |
+| Courses | `shopping_item` | list_id, name, quantity, unit, category, from_meal_plan, checked_at, checked_by_member_id | |
+| Tâches | `task` | title, description, status (`todo`/`in_progress`/`done`), priority (`low`/`normal`/`high`), due_on, assignee_member_id, completed_at, series_id | |
+| Tâches | `task_series` | title, rule (RRULE), priority, assignee_member_id, next_occurrence_on, active | prête pour la récurrence ; pas encore d'écran |
+
+Rayons des courses : liste fixe dans `src/modules/shopping/categories.ts`.
+
+Quand un membre quitte le foyer, ce qu'il a créé reste ; les colonnes qui le désignent passent à NULL
+(`ON DELETE SET NULL (colonne)`, PostgreSQL 15+, ajouté à la main dans les migrations concernées).
 
 Décision : un événement « personnel » est visible par tout le foyer (simple étiquette).
 
@@ -63,10 +78,15 @@ deux rôles avec des mots de passe forts avant la première migration.
 | --- | --- |
 | `0000_init.sql` | tables, contraintes, index, règles RLS |
 | `0001_grants_and_invitation_lookup.sql` | droits de `familyhub_app`, fonction `familyhub_find_invitation` |
+| `0002_child_entries.sql` | historique des enfants |
+| `0003_calendar.sql` | agenda |
+| `0004_meals_and_shopping.sql` | recettes, planning des repas, listes de courses |
+| `0005_tasks.sql` | tâches et séries récurrentes |
 
 Procédure pour modifier le schéma :
 
-1. Modifier le `schema.ts` du module (avec `household_id` + `pgPolicy` pour toute nouvelle table).
+1. Modifier le `schema.ts` du module (avec `household_id` + `householdPolicy(...)` pour toute nouvelle table).
+   Un test vérifie automatiquement que toute table avec `household_id` a bien RLS et une règle.
 2. `pnpm db:generate` → relire le SQL généré dans `drizzle/`.
 3. `pnpm db:migrate` en local, puis `pnpm test`.
 4. En production : sauvegarde de la base **avant** chaque migration.

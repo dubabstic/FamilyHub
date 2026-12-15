@@ -1,0 +1,37 @@
+import { z } from "zod";
+import { idSchema, isoDay, optionalNumber, optionalText } from "@/lib/validation";
+import { CATEGORY_VALUES } from "@/modules/shopping/categories";
+
+export const MEAL_SLOTS = ["breakfast", "lunch", "snack", "dinner"] as const;
+
+export const recipeSchema = z.object({
+  name: z.string().trim().min(1, "Le nom est obligatoire.").max(120, "120 caractères maximum."),
+  instructions: optionalText(10000),
+  prepMinutes: optionalNumber({ min: 0, max: 1440, integer: true }),
+  servings: optionalNumber({ min: 1, max: 50, integer: true }),
+  isFavorite: z.boolean().default(false),
+});
+export type RecipeInput = z.input<typeof recipeSchema>;
+
+export const ingredientSchema = z.object({
+  name: z.string().trim().min(1, "Le nom de l'ingrédient est obligatoire.").max(80, "80 caractères maximum."),
+  quantity: optionalNumber({ min: 0.01, max: 100000 }),
+  unit: optionalText(20),
+  category: z.enum(CATEGORY_VALUES, "Rayon invalide.").default("autre"),
+});
+export type IngredientInput = z.input<typeof ingredientSchema>;
+
+export const mealEntrySchema = z
+  .object({
+    day: isoDay,
+    slot: z.enum(MEAL_SLOTS, "Moment du repas invalide."),
+    recipeId: idSchema.or(z.literal("").transform(() => null)).nullable().optional().transform((v) => v ?? null),
+    label: optionalText(120),
+    notes: optionalText(500),
+    childIds: z.array(idSchema).max(20).default([]),
+  })
+  .refine((v) => v.recipeId !== null || v.label !== null, {
+    path: ["label"],
+    message: "Choisissez une recette ou écrivez le repas.",
+  });
+export type MealEntryInput = z.input<typeof mealEntrySchema>;

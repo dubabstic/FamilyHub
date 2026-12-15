@@ -8,7 +8,7 @@
  * Les règles ci-dessous sont appliquées par PostgreSQL lui-même.
  */
 import { sql } from "drizzle-orm";
-import { pgRole, timestamp, uuid } from "drizzle-orm/pg-core";
+import { type AnyPgColumn, pgPolicy, pgRole, timestamp, uuid } from "drizzle-orm/pg-core";
 
 /** Rôle PostgreSQL utilisé par l'application (créé par scripts/db/init.sql). */
 export const appRole = pgRole("familyhub_app").existing();
@@ -29,3 +29,16 @@ export const timestamps = {
 };
 
 export const idColumn = () => uuid("id").primaryKey().defaultRandom();
+
+/**
+ * Règle RLS standard d'une table métier : lecture et écriture limitées au foyer actif.
+ * Usage dans un schéma : (t) => [householdPolicy("ma_table", t.householdId), ...]
+ */
+export function householdPolicy(table: string, householdId: AnyPgColumn) {
+  return pgPolicy(`${table}_active`, {
+    for: "all",
+    to: appRole,
+    using: sql`${householdId} = ${currentHouseholdId}`,
+    withCheck: sql`${householdId} = ${currentHouseholdId}`,
+  });
+}
