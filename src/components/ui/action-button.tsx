@@ -4,21 +4,20 @@ import { useActionState } from "react";
 import type { ActionResult } from "@/server/action";
 import { FormMessage, SecondaryButton } from "./form";
 
-type State = ActionResult<undefined> | null;
 
 /** Petit bouton qui déclenche une Server Action sur un identifiant et affiche l'éventuelle erreur. */
-export function ActionButton({
+export function ActionButton<T>({
   action,
   id,
   label,
   pendingLabel = "…",
 }: {
-  action: (prev: State, formData: FormData) => Promise<State>;
+  action: (prev: ActionResult<T> | null, formData: FormData) => Promise<ActionResult<T> | null>;
   id: string;
   label: string;
   pendingLabel?: string;
 }) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState<ActionResult<T> | null, FormData>(action, null);
   return (
     <form action={formAction} className="flex flex-col items-end gap-1">
       <input type="hidden" name="id" value={id} />

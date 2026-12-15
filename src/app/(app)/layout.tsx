@@ -2,6 +2,11 @@ import Link from "next/link";
 import { signOutAction } from "@/server/auth/actions";
 import { getHouseholdContext } from "@/server/context";
 
+const NAV = [
+  { href: "/famille", label: "Famille" },
+  { href: "/enfants", label: "Enfants" },
+] as const;
+
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getHouseholdContext();
   return (
@@ -10,9 +15,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="flex items-center gap-4">
           <span className="font-semibold">{ctx.householdName}</span>
           <nav className="flex gap-3 text-sm">
-            <Link href="/famille" className="underline">
-              Famille
-            </Link>
+            {NAV.map((item) => (
+              <Link key={item.href} href={item.href} className="underline">
+                {item.label}
+              </Link>
+            ))}
           </nav>
         </div>
         <form action={signOutAction} className="flex items-center gap-3 text-sm">

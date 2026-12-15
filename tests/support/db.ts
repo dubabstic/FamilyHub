@@ -8,10 +8,12 @@ import type { SessionUser } from "@/server/context-types";
  */
 export const adminPool = new Pool({ connectionString: process.env.TEST_DATABASE_URL_ADMIN, max: 2 });
 
+/** Vide toutes les tables de la base de test (nouvelles tables incluses automatiquement). */
 export async function resetDatabase() {
-  await adminPool.query(
-    `truncate table household_invitation, household_member, child, household, session, account, verification, "user" cascade`,
+  const { rows } = await adminPool.query<{ name: string }>(
+    `select format('%I', tablename) as name from pg_tables where schemaname = 'public'`,
   );
+  await adminPool.query(`truncate table ${rows.map((r) => r.name).join(", ")} cascade`);
 }
 
 export async function createUser(name: string, email = `${name.toLowerCase()}-${randomUUID()}@exemple.fr`) {

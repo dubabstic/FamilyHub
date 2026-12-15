@@ -24,3 +24,13 @@ export function formatAge(birthDate: string, today: Date = new Date()): string {
   const rest = months % 12;
   return rest === 0 ? `${years} ans` : `${years} ans et ${rest} mois`;
 }
+
+/** Date du jour (AAAA-MM-JJ) dans le fuseau du foyer. */
+export function todayIn(timezone: string, now: Date = new Date()): string {
+  return format(new TZDate(now, timezone), "yyyy-MM-dd");
+}
+
+/** Affiche une date AAAA-MM-JJ, ex. « 3 mars 2024 ». */
+export function formatDay(day: string): string {
+  return format(parseISO(day), "d MMMM yyyy", { locale: fr });
+}
