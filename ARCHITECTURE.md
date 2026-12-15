@@ -1,0 +1,102 @@
+# Architecture
+
+FamilyHub est **une seule application Next.js** (interface + serveur) découpée en couches et en modules
+métier. Chaque requête suit toujours le même chemin, ce qui rend la vérification du foyer impossible à oublier.
+
+## Pile technique
+
+| Brique | Choix | Pourquoi |
+| --- | --- | --- |
+| Application | Next.js 16 (App Router) + React 19 | Interface et serveur dans un même projet |
+| Langage | TypeScript 6, mode strict (+ `noUncheckedIndexedAccess`) | Erreurs détectées avant l'exécution |
+| Base | PostgreSQL 16 avec Row Level Security | Isolation des foyers garantie par la base elle-même |
+| Accès base | Drizzle ORM 0.45 + `pg` | Proche du SQL, règles RLS déclarées dans le schéma |
+| Authentification | Better Auth 1.7 (email + mot de passe) | Sessions stockées dans notre base, aucune donnée chez un tiers |
+| Validation | Zod 4, systématique côté serveur | Aucune donnée reçue n'est utilisée sans vérification |
+| Interface | Tailwind CSS 4, composants neutres | Fonctionnel uniquement ; design plus tard |
+| Tests | Vitest (unitaires + intégration sur vraie base) | Isolation et permissions vérifiées automatiquement |
+
+Décisions validées le 15/12/2026. Hébergement prévu : Vercel (région Francfort) + Neon PostgreSQL (UE).
+
+## Les couches
+
+```
+Écrans (src/app)               affichent et envoient, aucune règle métier
+   │
+Points d'entrée                Server Actions (src/modules/*/actions.ts) ; plus tard /api/v1 pour le mobile
+   │                           → session vérifiée, erreurs converties en messages (src/server/action.ts)
+Contexte du foyer  [contrôle 1]  src/server/context.ts : utilisateur + foyer + rôle de la requête
+   │
+Services métier                src/modules/*/service.ts : règles, validation Zod, permissions
+   │
+Accès aux données              src/modules/*/repository.ts, toujours dans withHousehold()
+   │
+PostgreSQL + RLS   [contrôle 2]  la base refuse toute ligne d'un autre foyer
+```
+
+## Isolation entre foyers (règle n°1)
+
+1. **Toute donnée métier porte `household_id`.**
+2. **Toute lecture/écriture passe par `withHousehold(scope, fn)`** (`src/server/db/tenant.ts`) : une
+   transaction qui déclare à PostgreSQL le foyer actif (`app.household_id`) et l'utilisateur (`app.user_id`).
+3. **Les règles RLS** (déclarées avec `pgPolicy` dans les fichiers `schema.ts`) n'autorisent que les lignes
+   du foyer actif, en lecture comme en écriture. Une requête sans filtre ne voit donc rien d'autre.
+4. **Deux rôles PostgreSQL** : `familyhub_app` (l'application, non propriétaire des tables, donc soumis à RLS)
+   et `familyhub_owner` (migrations uniquement). L'application ne se connecte jamais avec le second.
+5. **Clés étrangères « même foyer »** : une table qui pointe vers une autre inclut `household_id` dans la clé
+   (ex. `household_invitation (household_id, invited_by_member_id)`). Un lien entre deux foyers est impossible.
+6. **Seule exception contrôlée** : la fonction SQL `familyhub_find_invitation(token_hash)` lit une invitation
+   par l'empreinte de son jeton (la personne invitée n'est pas encore membre). Elle ne renvoie que cette
+   invitation.
+7. **Tests** : `tests/integration/isolation.test.ts` crée deux foyers et vérifie ces protections une à une.
+
+Pour tout nouveau module : `household_id` + `pgPolicy` sur chaque table, accès uniquement via `withHousehold`,
+et un test d'isolation.
+
+## Permissions
+
+Rôles fixes par foyer, définis dans `src/server/permissions.ts` (pas en base) :
+
+| Droit | owner | parent | caregiver (futur) |
+| --- | --- | --- | --- |
+| Lire le contenu | oui | oui | oui |
+| Modifier le contenu | oui | oui | non |
+| Inviter / retirer des membres | oui | non | non |
+| Renommer le foyer | oui | non | non |
+
+Le propriétaire ne peut pas être retiré, ni se retirer lui-même.
+
+## Invitations
+
+- Jeton aléatoire de 256 bits ; **seule son empreinte SHA-256 est stockée**.
+- Valable 7 jours, usage unique (marquage atomique), annulable, liée à l'adresse email invitée.
+- Une nouvelle invitation pour la même adresse annule la précédente.
+- En V1, pas d'envoi d'email : le propriétaire copie le lien et le transmet (SMS, messagerie).
+
+## Choix volontaires de la V1
+
+- **Pas de cache des données familiales** (`cacheComponents` désactivé) : chaque page lit les données à jour,
+  ce qui évite tout risque de servir les données d'un foyer à un autre.
+- **Un seul foyer actif** : si un utilisateur appartient à plusieurs foyers, le plus ancien est utilisé.
+- **Adresse email non vérifiée** (pas de service d'email) : acceptable car une invitation exige aussi le lien secret.
+- Pas de temps réel, de file d'attente ni de notifications : les services centralisent toutes les écritures,
+  ce qui permettra de les brancher plus tard sans refonte.
+
+## Organisation des dossiers
+
+```
+src/app/            pages : (auth)/connexion, (auth)/inscription, bienvenue, invitation/[token], (app)/famille
+src/modules/<m>/    schema.ts, validation.ts, repository.ts, service.ts, actions.ts
+src/server/         auth/, db/ (client, tenant, rls, schema), context.ts, permissions.ts, errors.ts, env.ts
+src/components/ui/  composants neutres
+src/lib/            dates (âge, fuseaux), jetons, redirections sûres
+drizzle/            migrations SQL versionnées
+scripts/            init.sql (rôles et bases), migrate.ts
+tests/              unit/, integration/
+```
+
+## Gestion des erreurs
+
+Les services lèvent des `AppError` typées (`src/server/errors.ts`) avec un message en français.
+`runAction` les convertit en résultat `{ ok: false, message, fieldErrors }` affiché dans le formulaire ;
+toute autre erreur est journalisée côté serveur et remplacée par un message générique.

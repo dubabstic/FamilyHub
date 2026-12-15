@@ -1,0 +1,5 @@
+/** Point d'entrée unique du schéma : drizzle-kit et le client lisent ce fichier. */
+export * from "@/server/auth/schema";
+export * from "@/server/db/rls";
+export * from "@/modules/households/schema";
+export * from "@/modules/children/schema";
