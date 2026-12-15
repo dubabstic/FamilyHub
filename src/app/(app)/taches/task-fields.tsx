@@ -13,7 +13,7 @@ export function TaskFields({
     <>
       <Field label="Titre" name="title" required maxLength={120} defaultValue={defaults.title} />
       <TextArea label="Description (facultatif)" name="description" maxLength={2000} defaultValue={defaults.description} />
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid gap-3 sm:grid-cols-3">
         <Select
           label="Attribuée à"
           name="assigneeMemberId"

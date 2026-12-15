@@ -1,25 +1,32 @@
-import Link from "next/link";
+import { Cake, Plus, X } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm } from "@/components/ui/action-form";
-import { Card, Empty, Field, PageTitle, Select, TextArea } from "@/components/ui/form";
+import { Avatar } from "@/components/ui/avatar";
+import { ENTRY_STYLE } from "@/components/ui/category-style";
+import { IconBadge } from "@/components/ui/event-card";
+import { Card, DangerRow, Disclosure, Empty, Field, PageTitle, RowList, TextArea } from "@/components/ui/form";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { formatAge, formatDay, todayIn } from "@/lib/dates";
-import {
-  addEntryAction,
-  deleteChildAction,
-  deleteEntryAction,
-  updateChildAction,
-} from "@/modules/children/actions";
-import { CHILD_FIELD_LABELS, ENTRY_KIND_LABELS } from "@/modules/children/labels";
+import { addEntryAction, deleteChildAction, deleteEntryAction, updateChildAction } from "@/modules/children/actions";
+import { CHILD_FIELD_LABELS } from "@/modules/children/labels";
+import type { ChildEntryKind } from "@/modules/children/schema";
 import { getChild, listEntries } from "@/modules/children/service";
 import { getHouseholdContext } from "@/server/context";
 import { AppError } from "@/server/errors";
 import { can } from "@/server/permissions";
 
-const KIND_OPTIONS = Object.entries(ENTRY_KIND_LABELS).map(([value, label]) => ({ value, label }));
+/** Les trois onglets de la fiche, et le type d'information que chacun regroupe. */
+const TABS = {
+  infos: { label: "Infos", kind: "key_info", empty: "Aucune info clé (allergie, traitement, contact…).", add: "Ajouter une info clé" },
+  suivi: { label: "Suivi", kind: "observation", empty: "Aucune observation pour l'instant.", add: "Ajouter une observation" },
+  notes: { label: "Notes", kind: "note", empty: "Aucune note pour l'instant.", add: "Ajouter une note" },
+} as const satisfies Record<string, { label: string; kind: ChildEntryKind; empty: string; add: string }>;
+type TabKey = keyof typeof TABS;
 
-export default async function ChildPage({ params }: PageProps<"/enfants/[id]">) {
+export default async function ChildPage({ params, searchParams }: PageProps<"/enfants/[id]">) {
   const { id } = await params;
+  const query = await searchParams;
   const ctx = await getHouseholdContext();
   const kid = await getChild(ctx, id).catch((error: unknown) => {
     if (error instanceof AppError && error.code === "NOT_FOUND") notFound();
@@ -28,73 +35,112 @@ export default async function ChildPage({ params }: PageProps<"/enfants/[id]">) 
   const entries = await listEntries(ctx, kid.id);
   const today = todayIn(ctx.timezone);
   const canWrite = can(ctx.role, "content.write");
+  const tab: TabKey = typeof query.onglet === "string" && query.onglet in TABS ? (query.onglet as TabKey) : "infos";
+  const current = TABS[tab];
+  const shown = entries.filter((e) => e.kind === current.kind);
+  const style = ENTRY_STYLE[current.kind];
 
   return (
-    <>
-      <Link href="/enfants" className="text-sm underline">
-        ← Enfants
-      </Link>
-      <PageTitle>{kid.firstName}</PageTitle>
-      <p className="text-sm text-neutral-700">
-        {formatAge(kid.birthDate, new Date(`${today}T12:00:00`))} · né·e le {formatDay(kid.birthDate)}
-      </p>
-      {kid.notes ? <p className="whitespace-pre-line">{kid.notes}</p> : null}
+    <div className="flex w-full max-w-2xl flex-col gap-5">
+      <PageTitle back={{ href: "/enfants", label: "Mes enfants" }}>{kid.firstName}</PageTitle>
 
-      <Card title="Historique">
-        {entries.length === 0 ? (
-          <Empty>Aucune information pour l&apos;instant.</Empty>
+      <Card>
+        <div className="flex items-center gap-4">
+          <Avatar id={kid.id} name={kid.firstName} size="lg" decorative />
+          <div className="flex flex-col gap-1">
+            <span className="font-heading text-h2 font-semibold text-ink">
+              {formatAge(kid.birthDate, new Date(`${today}T12:00:00`))}
+            </span>
+            <span className="flex items-center gap-1.5 text-meta text-ink-soft">
+              <Cake size={14} aria-hidden /> Né·e le {formatDay(kid.birthDate)}
+            </span>
+          </div>
+        </div>
+        {kid.notes ? <p className="text-sm whitespace-pre-line text-ink">{kid.notes}</p> : null}
+      </Card>
+
+      <SegmentedTabs
+        label="Fiche de l'enfant"
+        active={tab}
+        tabs={(Object.keys(TABS) as TabKey[]).map((key) => ({
+          key,
+          label: TABS[key].label,
+          href: `/enfants/${kid.id}${key === "infos" ? "" : `?onglet=${key}`}`,
+          count: entries.filter((e) => e.kind === TABS[key].kind).length || undefined,
+        }))}
+      />
+
+      <Card className="py-1">
+        {shown.length === 0 ? (
+          <Empty>{current.empty}</Empty>
         ) : (
-          <ul className="flex flex-col divide-y divide-neutral-200">
-            {entries.map((entry) => (
-              <li key={entry.id} className="flex items-start justify-between gap-3 py-2">
-                <div className="flex flex-col">
-                  <span className="text-sm text-neutral-600">
-                    {formatDay(entry.occurredOn)} · {ENTRY_KIND_LABELS[entry.kind]}
+          <RowList>
+            {shown.map((entry) => (
+              <li key={entry.id} className="flex items-start gap-3 py-3">
+                <IconBadge icon={style.icon} tone={style.tone} />
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-h3 font-semibold text-ink">{entry.title}</span>
+                  <span className="text-meta text-ink-soft">
+                    {formatDay(entry.occurredOn)}
                     {entry.authorName ? ` · ${entry.authorName}` : ""}
                   </span>
-                  <span className="font-medium">{entry.title}</span>
-                  {entry.body ? <span className="whitespace-pre-line text-sm">{entry.body}</span> : null}
+                  {entry.body ? <p className="pt-1 text-sm whitespace-pre-line text-ink">{entry.body}</p> : null}
                 </div>
-                {canWrite ? <ActionButton action={deleteEntryAction} id={entry.id} label="Supprimer" /> : null}
+                {canWrite ? (
+                  <ActionButton
+                    action={deleteEntryAction}
+                    id={entry.id}
+                    label={`Supprimer « ${entry.title} »`}
+                    icon={<X size={16} aria-hidden />}
+                    iconOnly
+                  />
+                ) : null}
               </li>
             ))}
-          </ul>
+          </RowList>
         )}
       </Card>
 
       {canWrite ? (
         <>
-          <Card title="Ajouter une information">
+          <Disclosure
+            key={tab}
+            summary={
+              <>
+                <Plus size={18} aria-hidden /> {current.add}
+              </>
+            }
+          >
             <ActionForm action={addEntryAction} submitLabel="Ajouter" labels={CHILD_FIELD_LABELS} resetOnSuccess>
               <input type="hidden" name="childId" value={kid.id} />
-              <Select label="Type" name="kind" options={KIND_OPTIONS} defaultValue="note" />
-              <Field label="Titre" name="title" required maxLength={120} placeholder="Ex. allergie aux arachides" />
+              <input type="hidden" name="kind" value={current.kind} />
+              <Field
+                label="Titre"
+                name="title"
+                required
+                maxLength={120}
+                placeholder={tab === "infos" ? "Ex. allergie aux arachides" : undefined}
+              />
               <TextArea label="Détails (facultatif)" name="body" maxLength={5000} />
               <Field label="Date" name="occurredOn" type="date" required defaultValue={today} />
             </ActionForm>
-          </Card>
+          </Disclosure>
 
-          <Card title="Modifier le profil">
+          <Disclosure summary="Modifier le profil">
             <ActionForm action={updateChildAction} submitLabel="Enregistrer" labels={CHILD_FIELD_LABELS}>
               <input type="hidden" name="id" value={kid.id} />
               <Field label="Prénom" name="firstName" required maxLength={60} defaultValue={kid.firstName} />
-              <Field
-                label="Date de naissance"
-                name="birthDate"
-                type="date"
-                required
-                max={today}
-                defaultValue={kid.birthDate}
-              />
+              <Field label="Date de naissance" name="birthDate" type="date" required max={today} defaultValue={kid.birthDate} />
               <TextArea label="Notes générales" name="notes" maxLength={2000} defaultValue={kid.notes ?? ""} />
             </ActionForm>
-            <div className="flex items-center justify-between gap-3 border-t border-neutral-200 pt-3 text-sm">
-              <span>Supprimer {kid.firstName} et tout son historique :</span>
-              <ActionButton action={deleteChildAction} id={kid.id} label="Supprimer" />
+            <div className="pt-4">
+              <DangerRow label={`Supprimer ${kid.firstName} et tout son historique`}>
+                <ActionButton action={deleteChildAction} id={kid.id} label="Supprimer" variant="danger" />
+              </DangerRow>
             </div>
-          </Card>
+          </Disclosure>
         </>
       ) : null}
-    </>
+    </div>
   );
 }

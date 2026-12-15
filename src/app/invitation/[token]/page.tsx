@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/form";
+import { PublicShell } from "@/components/ui/public-shell";
 import { previewInvitation } from "@/modules/households/service";
 import { getSessionUser } from "@/server/context";
 import { AcceptInvitationForm } from "./accept-form";
@@ -17,40 +18,43 @@ export default async function InvitationPage({ params }: PageProps<"/invitation/
   const here = `/invitation/${token}`;
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-col gap-6 p-6 pt-16">
-      <h1 className="text-2xl font-semibold">Invitation</h1>
+    <PublicShell
+      title="Invitation"
+      subtitle={
+        preview.status === "valid" ? (
+          <>
+            Vous êtes invité·e à rejoindre le foyer <strong className="text-ink">{preview.householdName}</strong>.
+          </>
+        ) : undefined
+      }
+    >
       {preview.status !== "valid" ? (
-        <p>{UNAVAILABLE[preview.status]}</p>
+        <p className="text-center text-sm text-ink">{UNAVAILABLE[preview.status]}</p>
       ) : (
         <>
-          <p>
-            Vous êtes invité·e à rejoindre le foyer <strong>{preview.householdName}</strong>.
-          </p>
           {user ? (
             user.email.toLowerCase() === preview.email.toLowerCase() ? (
               <AcceptInvitationForm token={token} />
             ) : (
-              <p className="text-sm">
+              <p className="text-sm text-ink">
                 Cette invitation a été envoyée à <strong>{preview.email}</strong>, mais vous êtes connecté·e
                 avec {user.email}. Déconnectez-vous puis reconnectez-vous avec la bonne adresse.
               </p>
             )
           ) : (
-            <div className="flex flex-col gap-2 text-sm">
-              <p>
+            <div className="flex flex-col gap-3 text-sm text-ink">
+              <p className="text-center">
                 Créez un compte avec l&apos;adresse <strong>{preview.email}</strong>, ou connectez-vous si vous
                 en avez déjà un.
               </p>
-              <Link className="underline" href={`/inscription?next=${encodeURIComponent(here)}`}>
-                Créer un compte
-              </Link>
-              <Link className="underline" href={`/connexion?next=${encodeURIComponent(here)}`}>
+              <ButtonLink href={`/inscription?next=${encodeURIComponent(here)}`}>Créer un compte</ButtonLink>
+              <ButtonLink variant="outline" href={`/connexion?next=${encodeURIComponent(here)}`}>
                 Se connecter
-              </Link>
+              </ButtonLink>
             </div>
           )}
         </>
       )}
-    </main>
+    </PublicShell>
   );
 }

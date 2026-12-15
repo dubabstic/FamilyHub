@@ -4,3 +4,8 @@ export function formatQuantity(quantity: number | null, unit: string | null): st
   const number = quantity.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
   return unit ? `${number} ${unit}` : number;
 }
+
+/** Met une majuscule à la première lettre (« mardi 15 décembre » → « Mardi 15 décembre »). */
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

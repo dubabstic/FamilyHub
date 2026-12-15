@@ -45,7 +45,10 @@ export async function setTaskStatusAction(_prev: FormState, formData: FormData):
     await service.setTaskStatus(await getHouseholdContext(), id ?? "", status as TaskStatus);
     return undefined;
   });
-  if (result.ok) revalidatePath("/taches", "layout");
+  if (result.ok) {
+    revalidatePath("/taches", "layout");
+    revalidatePath("/accueil"); // la page d'accueil affiche aussi les tâches
+  }
   return result;
 }
 

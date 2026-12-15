@@ -1,4 +1,4 @@
-import { Field, TextArea } from "@/components/ui/form";
+import { Field, TextArea, Toggle } from "@/components/ui/form";
 
 export function RecipeFields({
   defaults = {},
@@ -13,10 +13,7 @@ export function RecipeFields({
         <Field label="Portions" name="servings" inputMode="numeric" defaultValue={defaults.servings} />
       </div>
       <TextArea label="Préparation (facultatif)" name="instructions" rows={5} defaultValue={defaults.instructions} />
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="isFavorite" defaultChecked={defaults.isFavorite} />
-        Favori
-      </label>
+      <Toggle name="isFavorite" defaultChecked={defaults.isFavorite} label="Recette favorite" />
     </>
   );
 }

@@ -15,7 +15,7 @@ export function CreateHouseholdForm() {
       <Field label="Nom du foyer" name="name" placeholder="Famille Martin" required errors={errors?.name} />
       <input type="hidden" name="timezone" value={timezone} />
       <FormMessage state={state} />
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending} className="w-full">
         {pending ? "Création…" : "Créer le foyer"}
       </Button>
     </form>

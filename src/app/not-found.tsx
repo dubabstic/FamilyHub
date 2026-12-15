@@ -1,12 +1,10 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/form";
+import { PublicShell } from "@/components/ui/public-shell";
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-3 p-6">
-      <h1 className="text-xl font-semibold">Page introuvable</h1>
-      <Link href="/" className="underline">
-        Retour à l&apos;accueil
-      </Link>
-    </main>
+    <PublicShell title="Page introuvable" subtitle="Cette page n'existe pas, ou elle n'est pas accessible avec votre compte.">
+      <ButtonLink href="/">Retour à l&apos;accueil</ButtonLink>
+    </PublicShell>
   );
 }

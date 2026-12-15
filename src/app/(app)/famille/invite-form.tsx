@@ -22,7 +22,7 @@ export function InviteForm() {
         </Button>
       </form>
       {state?.ok ? (
-        <div className="flex flex-col gap-2 rounded border border-neutral-300 p-3 text-sm">
+        <div className="flex flex-col gap-3 rounded-2xl bg-health-soft p-4 text-sm text-ink">
           <p>
             Lien à envoyer à <strong>{state.data.email}</strong> (valable 7 jours, une seule utilisation) :
           </p>
@@ -30,7 +30,7 @@ export function InviteForm() {
             readOnly
             value={state.data.link}
             aria-label="Lien d'invitation"
-            className="w-full rounded border border-neutral-300 px-2 py-1 font-mono text-xs"
+            className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 font-mono text-xs text-ink"
             onFocus={(event) => event.currentTarget.select()}
           />
           <SecondaryButton
@@ -42,7 +42,7 @@ export function InviteForm() {
           >
             {copied ? "Lien copié" : "Copier le lien"}
           </SecondaryButton>
-          <p className="text-neutral-600">Ce lien ne sera plus affiché ensuite : copiez-le maintenant.</p>
+          <p className="text-meta text-ink-soft">Ce lien ne sera plus affiché ensuite : copiez-le maintenant.</p>
         </div>
       ) : null}
     </div>

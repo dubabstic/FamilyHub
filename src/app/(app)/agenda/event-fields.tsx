@@ -1,4 +1,4 @@
-import { CheckboxGroup, Field, Select, TextArea } from "@/components/ui/form";
+import { CheckboxGroup, Field, Select, TextArea, Toggle } from "@/components/ui/form";
 import { EVENT_TYPE_LABELS } from "@/modules/calendar/labels";
 
 const TYPE_OPTIONS = Object.entries(EVENT_TYPE_LABELS).map(([value, label]) => ({ value, label }));
@@ -31,10 +31,7 @@ export function EventFields({
     <>
       <Field label="Titre" name="title" required maxLength={120} defaultValue={defaults.title} />
       <Select label="Type" name="type" options={TYPE_OPTIONS} defaultValue={defaults.type ?? "family"} />
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="allDay" defaultChecked={defaults.allDay} />
-        Journée entière (les heures sont alors ignorées)
-      </label>
+      <Toggle name="allDay" defaultChecked={defaults.allDay} label="Journée entière (les heures sont alors ignorées)" />
       <div className="grid grid-cols-2 gap-3">
         <Field label="Date" name="startDate" type="date" required defaultValue={defaults.startDate} />
         <Field label="Heure de début" name="startTime" type="time" defaultValue={defaults.startTime} />

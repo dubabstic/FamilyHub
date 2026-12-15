@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm } from "@/components/ui/action-form";
-import { Card, PageTitle } from "@/components/ui/form";
+import { Card, DangerRow, PageTitle } from "@/components/ui/form";
 import { listMembers } from "@/modules/households/service";
 import { deleteTaskAction, updateTaskAction } from "@/modules/tasks/actions";
 import { TASK_FIELD_LABELS, TASK_STATUS_LABELS } from "@/modules/tasks/labels";
@@ -22,13 +21,14 @@ export default async function TaskPage({ params }: PageProps<"/taches/[id]">) {
   const members = await listMembers(ctx);
 
   return (
-    <>
-      <Link href="/taches" className="text-sm underline">
-        ← Tâches
-      </Link>
-      <PageTitle>{t.title}</PageTitle>
-      <p className="text-sm text-neutral-700">Statut : {TASK_STATUS_LABELS[t.status]}</p>
-      {t.description ? <p className="whitespace-pre-line">{t.description}</p> : null}
+    <div className="flex w-full max-w-2xl flex-col gap-5">
+      <PageTitle back={{ href: "/taches", label: "Tâches" }}>{t.title}</PageTitle>
+      <Card>
+        <span className="self-start rounded-full bg-muted px-3 py-1 text-meta font-medium text-ink-soft">
+          {TASK_STATUS_LABELS[t.status]}
+        </span>
+        {t.description ? <p className="text-sm whitespace-pre-line text-ink">{t.description}</p> : null}
+      </Card>
       {can(ctx.role, "content.write") ? (
         <Card title="Modifier">
           <ActionForm action={updateTaskAction} submitLabel="Enregistrer" labels={TASK_FIELD_LABELS}>
@@ -44,12 +44,11 @@ export default async function TaskPage({ params }: PageProps<"/taches/[id]">) {
               }}
             />
           </ActionForm>
-          <div className="flex items-center justify-between gap-3 border-t border-neutral-200 pt-3 text-sm">
-            <span>Supprimer cette tâche :</span>
-            <ActionButton action={deleteTaskAction} id={t.id} label="Supprimer" />
-          </div>
+          <DangerRow label="Supprimer cette tâche">
+            <ActionButton action={deleteTaskAction} id={t.id} label="Supprimer" variant="danger" />
+          </DangerRow>
         </Card>
       ) : null}
-    </>
+    </div>
   );
 }

@@ -1,8 +1,8 @@
-import Link from "next/link";
+import { Clock, Star, Users, X } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm } from "@/components/ui/action-form";
-import { Card, Empty, Field, PageTitle, Select } from "@/components/ui/form";
+import { Card, DangerRow, Empty, Field, PageTitle, RowList, Select } from "@/components/ui/form";
 import { formatQuantity } from "@/lib/format";
 import {
   addIngredientAction,
@@ -29,44 +29,64 @@ export default async function RecipePage({ params }: PageProps<"/repas/recettes/
   const canWrite = can(ctx.role, "content.write");
 
   return (
-    <>
-      <Link href="/repas/recettes" className="text-sm underline">
-        ← Recettes
-      </Link>
+    <div className="flex w-full max-w-2xl flex-col gap-5">
       <PageTitle
+        back={{ href: "/repas/recettes", label: "Recettes" }}
         aside={
           canWrite ? (
             <ActionButton
               action={toggleFavoriteAction}
               id={`${recipe.id}:${recipe.isFavorite ? 0 : 1}`}
-              label={recipe.isFavorite ? "★ Retirer des favoris" : "☆ Ajouter aux favoris"}
+              label={recipe.isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+              icon={<Star size={18} className={recipe.isFavorite ? "fill-meals text-meals" : ""} aria-hidden />}
+              iconOnly
+              variant="outline"
             />
           ) : null
         }
       >
         {recipe.name}
       </PageTitle>
-      <p className="text-sm text-neutral-700">
-        {[recipe.prepMinutes ? `${recipe.prepMinutes} min` : null, recipe.servings ? `${recipe.servings} portions` : null]
-          .filter(Boolean)
-          .join(" · ")}
-      </p>
+      {recipe.prepMinutes || recipe.servings ? (
+        <div className="flex flex-wrap gap-2">
+          {recipe.prepMinutes ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-meals-soft px-3 py-1.5 text-meta font-medium text-meals">
+              <Clock size={14} aria-hidden /> {recipe.prepMinutes} min
+            </span>
+          ) : null}
+          {recipe.servings ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-meta font-medium text-ink-soft">
+              <Users size={14} aria-hidden /> {recipe.servings} portions
+            </span>
+          ) : null}
+        </div>
+      ) : null}
 
       <Card title="Ingrédients">
         {recipe.ingredients.length === 0 ? (
           <Empty>Aucun ingrédient. Ils serviront à remplir la liste de courses.</Empty>
         ) : (
-          <ul className="flex flex-col divide-y divide-neutral-200">
+          <RowList>
             {recipe.ingredients.map((i) => (
-              <li key={i.id} className="flex items-center justify-between gap-3 py-2">
-                <span>
-                  {formatQuantity(i.quantity, i.unit)} {i.name}
-                  <span className="text-sm text-neutral-600"> · {CATEGORY_LABELS[i.category as ShoppingCategory] ?? i.category}</span>
+              <li key={i.id} className="flex items-center justify-between gap-3 py-2.5">
+                <span className="flex flex-col">
+                  <span className="text-sm font-medium text-ink">
+                    {formatQuantity(i.quantity, i.unit)} {i.name}
+                  </span>
+                  <span className="text-meta text-ink-soft">{CATEGORY_LABELS[i.category as ShoppingCategory] ?? i.category}</span>
                 </span>
-                {canWrite ? <ActionButton action={deleteIngredientAction} id={i.id} label="Retirer" /> : null}
+                {canWrite ? (
+                  <ActionButton
+                    action={deleteIngredientAction}
+                    id={i.id}
+                    label={`Retirer ${i.name}`}
+                    icon={<X size={16} aria-hidden />}
+                    iconOnly
+                  />
+                ) : null}
               </li>
             ))}
-          </ul>
+          </RowList>
         )}
         {canWrite ? (
           <ActionForm
@@ -74,7 +94,7 @@ export default async function RecipePage({ params }: PageProps<"/repas/recettes/
             submitLabel="Ajouter l'ingrédient"
             labels={MEAL_FIELD_LABELS}
             resetOnSuccess
-            className="flex flex-col gap-3 border-t border-neutral-200 pt-3"
+            className="flex flex-col gap-3 border-t border-line pt-4"
           >
             <input type="hidden" name="recipeId" value={recipe.id} />
             <Field label="Ingrédient" name="name" required maxLength={80} placeholder="Ex. farine" />
@@ -89,7 +109,7 @@ export default async function RecipePage({ params }: PageProps<"/repas/recettes/
 
       {recipe.instructions ? (
         <Card title="Préparation">
-          <p className="whitespace-pre-line">{recipe.instructions}</p>
+          <p className="text-sm leading-relaxed whitespace-pre-line text-ink">{recipe.instructions}</p>
         </Card>
       ) : null}
 
@@ -107,12 +127,11 @@ export default async function RecipePage({ params }: PageProps<"/repas/recettes/
               }}
             />
           </ActionForm>
-          <div className="flex items-center justify-between gap-3 border-t border-neutral-200 pt-3 text-sm">
-            <span>Supprimer la recette (les repas déjà planifiés restent affichés) :</span>
-            <ActionButton action={deleteRecipeAction} id={recipe.id} label="Supprimer" />
-          </div>
+          <DangerRow label="Supprimer la recette (les repas déjà planifiés restent affichés)">
+            <ActionButton action={deleteRecipeAction} id={recipe.id} label="Supprimer" variant="danger" />
+          </DangerRow>
         </Card>
       ) : null}
-    </>
+    </div>
   );
 }

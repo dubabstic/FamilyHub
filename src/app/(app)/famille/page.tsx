@@ -1,5 +1,7 @@
+import { Users } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
-import { Card } from "@/components/ui/form";
+import { Avatar } from "@/components/ui/avatar";
+import { Card, PageTitle, RowList } from "@/components/ui/form";
 import { formatDate } from "@/lib/dates";
 import {
   removeMemberAction,
@@ -23,28 +25,29 @@ export default async function FamilyPage() {
   const now = new Date();
 
   return (
-    <>
-      <h1 className="text-2xl font-semibold">Famille</h1>
+    <div className="flex w-full max-w-2xl flex-col gap-5">
+      <PageTitle icon={<Users size={24} aria-hidden />}>{ctx.householdName}</PageTitle>
 
       <Card title="Membres du foyer">
-        <ul className="flex flex-col divide-y divide-neutral-200">
+        <RowList>
           {members.map((member) => (
-            <li key={member.id} className="flex items-center justify-between gap-3 py-2">
-              <div className="flex flex-col">
-                <span className="font-medium">
+            <li key={member.id} className="flex items-center gap-3 py-3">
+              <Avatar id={member.id} name={member.displayName} decorative />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="text-h3 font-semibold text-ink">
                   {member.displayName}
-                  {member.id === ctx.memberId ? " (vous)" : ""}
+                  {member.id === ctx.memberId ? <span className="font-normal text-ink-soft"> (vous)</span> : null}
                 </span>
-                <span className="text-sm text-neutral-600">
+                <span className="truncate text-meta text-ink-soft">
                   {ROLE_LABELS[member.role]} · {member.email}
                 </span>
               </div>
               {can(ctx.role, "members.remove") && member.role !== "owner" ? (
-                <ActionButton action={removeMemberAction} id={member.id} label="Retirer" />
+                <ActionButton action={removeMemberAction} id={member.id} label="Retirer" variant="danger" />
               ) : null}
             </li>
           ))}
-        </ul>
+        </RowList>
       </Card>
 
       {canManage ? (
@@ -52,8 +55,8 @@ export default async function FamilyPage() {
           <InviteForm />
           {invitations.length > 0 ? (
             <div className="flex flex-col gap-2">
-              <h3 className="text-sm font-semibold">Invitations en attente</h3>
-              <ul className="flex flex-col divide-y divide-neutral-200 text-sm">
+              <h3 className="text-meta font-semibold text-ink-soft">Invitations en attente</h3>
+              <ul className="flex flex-col divide-y divide-line text-sm text-ink">
                 {invitations.map((invitation) => (
                   <li key={invitation.id} className="flex items-center justify-between gap-3 py-2">
                     <span>
@@ -62,7 +65,7 @@ export default async function FamilyPage() {
                         ? "expirée"
                         : `expire le ${formatDate(invitation.expiresAt, ctx.timezone)}`}
                     </span>
-                    <ActionButton action={revokeInvitationAction} id={invitation.id} label="Annuler" />
+                    <ActionButton action={revokeInvitationAction} id={invitation.id} label="Annuler" variant="danger" />
                   </li>
                 ))}
               </ul>
@@ -76,6 +79,6 @@ export default async function FamilyPage() {
           <RenameHouseholdForm name={ctx.householdName} />
         </Card>
       ) : null}
-    </>
+    </div>
   );
 }

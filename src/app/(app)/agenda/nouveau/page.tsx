@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/ui/action-form";
 import { Card, PageTitle } from "@/components/ui/form";
@@ -15,21 +14,16 @@ export default async function NewEventPage({ searchParams }: PageProps<"/agenda/
   const ctx = await getHouseholdContext();
   if (!can(ctx.role, "content.write")) redirect("/agenda");
   const requested = isoDay.safeParse((await searchParams).date);
+  const day = requested.success ? requested.data : todayIn(ctx.timezone);
   const options = await memberAndChildOptions(ctx);
   return (
-    <>
-      <Link href="/agenda" className="text-sm underline">
-        ← Agenda
-      </Link>
-      <PageTitle>Nouvel événement</PageTitle>
-      <Card title="Détails">
+    <div className="flex w-full max-w-2xl flex-col gap-5">
+      <PageTitle back={{ href: `/agenda?du=${day}`, label: "Agenda" }}>Nouvel événement</PageTitle>
+      <Card>
         <ActionForm action={createEventAction} submitLabel="Créer l'événement" labels={EVENT_FIELD_LABELS}>
-          <EventFields
-            defaults={{ startDate: requested.success ? requested.data : todayIn(ctx.timezone) }}
-            {...options}
-          />
+          <EventFields defaults={{ startDate: day }} {...options} />
         </ActionForm>
       </Card>
-    </>
+    </div>
   );
 }

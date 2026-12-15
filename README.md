@@ -5,7 +5,7 @@ entre les deux parents, puis agenda, repas, courses, tâches et informations sur
 
 > État : **Phase 4** terminée — V1 fonctionnelle et vérifiée : foyer partagé, agenda, repas, courses,
 > tâches et suivi des enfants (voir [ROADMAP.md](ROADMAP.md)).
-> L'interface est volontairement neutre : la direction artistique viendra plus tard.
+> Interface : design « Minimaliste premium & organique chaleureux », mobile d'abord (voir [DESIGN.md](DESIGN.md)).
 
 ## Prérequis
 
@@ -70,5 +70,6 @@ Les tests utilisent la base `familyhub_test` créée par `scripts/db/init.sql`. 
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) : organisation du code et règles d'isolation par foyer
 - [DATABASE.md](DATABASE.md) : tables, relations, migrations
+- [DESIGN.md](DESIGN.md) : couleurs, polices, composants de l'interface
 - [ROADMAP.md](ROADMAP.md) : phases et avancement
 - [.env.example](.env.example) : variables d'environnement
