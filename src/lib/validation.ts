@@ -30,3 +30,21 @@ export function field(formData: FormData, name: string): string {
 export function fieldList(formData: FormData, name: string): string[] {
   return formData.getAll(name).filter((v): v is string => typeof v === "string" && v !== "");
 }
+
+/** Nombre facultatif saisi en français (« 1,5 ») ; vide → null. */
+export const optionalNumber = (options: { min: number; max: number; integer?: boolean }) =>
+  z
+    .union([z.number(), z.string()])
+    .nullable()
+    .optional()
+    .transform((value, ctx) => {
+      if (value === null || value === undefined) return null;
+      const text = String(value).trim().replace(",", ".");
+      if (text === "") return null;
+      const n = Number(text);
+      if (!Number.isFinite(n) || n < options.min || n > options.max || (options.integer && !Number.isInteger(n))) {
+        ctx.addIssue({ code: "custom", message: `Nombre attendu entre ${options.min} et ${options.max}.` });
+        return z.NEVER;
+      }
+      return n;
+    });
