@@ -10,7 +10,7 @@ export function AcceptInvitationForm({ token }: { token: string }) {
     <form action={formAction} className="flex flex-col gap-3">
       <input type="hidden" name="token" value={token} />
       <FormMessage state={state} />
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending} className="w-full">
         {pending ? "Patientez…" : "Rejoindre le foyer"}
       </Button>
     </form>

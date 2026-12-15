@@ -16,18 +16,16 @@ export function GenerateFromMealsForm({ listId, fromDay, toDay }: { listId: stri
       </div>
       <FormMessage state={state} />
       {state?.ok ? (
-        <p role="status" className="text-sm">
+        <p role="status" className="rounded-xl bg-health-soft px-3.5 py-2.5 text-meta font-medium text-health">
           {state.data.meals === 0
             ? "Aucun repas planifié sur cette période."
             : `${state.data.added} article(s) ajouté(s)` +
               (state.data.skipped ? `, ${state.data.skipped} déjà dans la liste.` : ".")}
         </p>
       ) : null}
-      <div>
-        <SecondaryButton type="submit" disabled={pending}>
-          {pending ? "Ajout…" : "Ajouter les ingrédients des repas planifiés"}
-        </SecondaryButton>
-      </div>
+      <SecondaryButton type="submit" disabled={pending}>
+        {pending ? "Ajout…" : "Ajouter les ingrédients des repas"}
+      </SecondaryButton>
     </form>
   );
 }

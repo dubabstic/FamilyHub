@@ -40,7 +40,7 @@ export function ActionForm<T>({
     <form ref={formRef} action={formAction} onSubmit={submitKeepingValues(formAction)} className={className}>
       {children}
       {state && !state.ok ? (
-        <div role="alert" className="text-sm text-red-700">
+        <div role="alert" className="rounded-xl bg-accent-soft px-3.5 py-2.5 text-meta font-medium text-danger">
           <p>{state.message}</p>
           {fieldErrors.length > 0 ? (
             <ul className="list-disc pl-5">
@@ -54,7 +54,7 @@ export function ActionForm<T>({
         </div>
       ) : null}
       <div>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} className="w-full sm:w-auto">
           {pending ? pendingLabel : submitLabel}
         </Button>
       </div>

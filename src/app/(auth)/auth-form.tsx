@@ -31,20 +31,20 @@ export function AuthForm({ mode, next }: { mode: "signin" | "signup"; next?: str
         errors={errors?.password}
       />
       <FormMessage state={state} />
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending} className="w-full">
         {pending ? "Patientez…" : mode === "signup" ? "Créer mon compte" : "Se connecter"}
       </Button>
       {mode === "signup" ? (
-        <p className="text-sm">
+        <p className="text-center text-sm text-ink-soft">
           Déjà un compte ?{" "}
-          <Link className="underline" href={`/connexion${query}`}>
+          <Link className="font-semibold text-accent hover:text-accent-hover" href={`/connexion${query}`}>
             Se connecter
           </Link>
         </p>
       ) : (
-        <p className="text-sm">
+        <p className="text-center text-sm text-ink-soft">
           Pas encore de compte ?{" "}
-          <Link className="underline" href={`/inscription${query}`}>
+          <Link className="font-semibold text-accent hover:text-accent-hover" href={`/inscription${query}`}>
             Créer un compte
           </Link>
         </p>

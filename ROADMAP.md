@@ -42,7 +42,14 @@ Architecture, modèle de données, dépendances et risques validés.
   formulaires invalides, invitation ouverte avec un autre compte ou déjà utilisée, déconnexion.
 - 65 tests automatiques ; parcours navigateur Phase 3 (16 étapes) et Phase 4 (25 vérifications) réussis.
 
+## Design ✅ (15/12/2026, branche `claude/design`)
+
+Direction « Minimaliste premium & organique chaleureux » appliquée à tous les écrans, sans toucher à la logique
+métier : jetons de couleur et polices, navigation mobile (barre du bas) et ordinateur (menu latéral), nouvel
+écran **Accueil** (résumé du jour, à venir, à faire), agenda par jour avec filtre par membre, repas en onglets,
+courses avec progression, tâches en 3 onglets, fiche enfant en onglets. Détails et écarts : [DESIGN.md](DESIGN.md).
+
 ## Plus tard (hors V1)
 
-Écran des tâches récurrentes, page d'accueil « aujourd'hui », envoi des invitations par email, vérification d'adresse, choix du foyer actif, rôle « aidant »,
+Écran des tâches récurrentes, notifications, photos (enfants, plats), taille et poids des enfants, envoi des invitations par email, vérification d'adresse, choix du foyer actif, rôle « aidant »,
 synchronisation temps réel, application mobile, suivi sommeil/repas/développement.

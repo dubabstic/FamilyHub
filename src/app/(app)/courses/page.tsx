@@ -1,7 +1,9 @@
+import { ChevronRight, Plus, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/ui/action-form";
-import { Card, Field, PageTitle } from "@/components/ui/form";
+import { IconBadge } from "@/components/ui/event-card";
+import { Card, Disclosure, Empty, Field, PageTitle, RowList } from "@/components/ui/form";
 import { createListAction } from "@/modules/shopping/actions";
 import { listLists } from "@/modules/shopping/service";
 import { getHouseholdContext } from "@/server/context";
@@ -13,26 +15,39 @@ export default async function ShoppingListsPage({ searchParams }: PageProps<"/co
   // Une seule liste : on l'ouvre directement (sauf si l'on vient explicitement voir toutes les listes).
   if (lists.length === 1 && (await searchParams).toutes === undefined) redirect(`/courses/${lists[0]!.id}`);
   return (
-    <>
-      <PageTitle>Listes de courses</PageTitle>
-      <Card title="Nos listes">
-        <ul className="flex flex-col divide-y divide-neutral-200">
-          {lists.map((list) => (
-            <li key={list.id} className="py-2">
-              <Link href={`/courses/${list.id}`} className="font-medium underline">
-                {list.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
+    <div className="flex w-full max-w-2xl flex-col gap-5">
+      <PageTitle icon={<ShoppingCart size={24} aria-hidden />}>Courses</PageTitle>
+      <Card className="py-1">
+        {lists.length === 0 ? (
+          <Empty>Aucune liste pour l&apos;instant.</Empty>
+        ) : (
+          <RowList>
+            {lists.map((list) => (
+              <li key={list.id}>
+                <Link href={`/courses/${list.id}`} className="flex items-center gap-3 py-3">
+                  <IconBadge icon={ShoppingCart} tone="meals" />
+                  <span className="flex-1 text-h3 font-semibold text-ink">{list.name}</span>
+                  <ChevronRight size={18} className="text-ink-faint" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </RowList>
+        )}
       </Card>
       {can(ctx.role, "content.write") ? (
-        <Card title="Nouvelle liste">
+        <Disclosure
+          open={lists.length === 0}
+          summary={
+            <>
+              <Plus size={18} aria-hidden /> Nouvelle liste
+            </>
+          }
+        >
           <ActionForm action={createListAction} submitLabel="Créer la liste" labels={{ name: "Nom" }}>
             <Field label="Nom" name="name" required maxLength={60} placeholder="Ex. Pharmacie" />
           </ActionForm>
-        </Card>
+        </Disclosure>
       ) : null}
-    </>
+    </div>
   );
 }

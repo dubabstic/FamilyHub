@@ -65,3 +65,21 @@ export function mondayOf(day: string): string {
   const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = dimanche
   return addDaysTo(day, weekday === 0 ? -6 : 1 - weekday);
 }
+
+/** Jour abrégé, ex. « lun. 17 ». */
+export function formatShortDay(day: string): string {
+  return format(parseISO(day), "EEE d", { locale: fr });
+}
+
+/** Mois abrégé, ex. « déc. ». */
+export function formatShortMonth(day: string): string {
+  return format(parseISO(day), "MMM", { locale: fr });
+}
+
+/** Échéance lisible : « Aujourd'hui », « Demain », « Hier », sinon « ven. 19 déc. ». */
+export function formatRelativeDay(day: string, today: string): string {
+  if (day === today) return "Aujourd'hui";
+  if (day === addDaysTo(today, 1)) return "Demain";
+  if (day === addDaysTo(today, -1)) return "Hier";
+  return format(parseISO(day), "EEE d MMM", { locale: fr });
+}

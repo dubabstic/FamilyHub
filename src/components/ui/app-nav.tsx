@@ -1,0 +1,150 @@
+"use client";
+
+import {
+  Baby,
+  CalendarDays,
+  CheckCircle2,
+  House,
+  type LucideIcon,
+  Menu,
+  ShoppingCart,
+  Users,
+  Utensils,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { type ReactNode, useState } from "react";
+import { cn } from "@/lib/cn";
+
+type NavItem = { href: string; label: string; icon: LucideIcon };
+
+const MAIN: NavItem[] = [
+  { href: "/accueil", label: "Accueil", icon: House },
+  { href: "/agenda", label: "Agenda", icon: CalendarDays },
+  { href: "/repas", label: "Repas", icon: Utensils },
+  { href: "/courses", label: "Courses", icon: ShoppingCart },
+];
+const MORE: NavItem[] = [
+  { href: "/taches", label: "Tâches", icon: CheckCircle2 },
+  { href: "/enfants", label: "Enfants", icon: Baby },
+  { href: "/famille", label: "Famille", icon: Users },
+];
+
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Barre fixe en bas de l'écran (mobile) : 4 rubriques + « Plus » (Tâches, Enfants, Famille). */
+export function BottomNav({ footer }: { footer: ReactNode }) {
+  const pathname = usePathname();
+  // Le panneau « Plus » est lié à la page où il a été ouvert : il se referme tout seul en changeant de page.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const setOpen = (value: boolean) => setOpenOn(value ? pathname : null);
+  const moreActive = MORE.some((item) => isActive(pathname, item.href));
+
+  return (
+    <div className="lg:hidden">
+      {open ? (
+        <>
+          <button
+            type="button"
+            aria-label="Fermer le menu"
+            className="fixed inset-0 z-30 bg-plum/30"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            id="menu-plus"
+            className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex flex-col gap-1 rounded-2xl border border-line bg-surface p-2 shadow-card"
+          >
+            {MORE.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-semibold",
+                  isActive(pathname, item.href) ? "bg-accent-soft text-accent" : "text-ink hover:bg-muted",
+                )}
+              >
+                <item.icon size={20} aria-hidden />
+                {item.label}
+              </Link>
+            ))}
+            <div className="border-t border-line px-1 pt-2">{footer}</div>
+          </div>
+        </>
+      ) : null}
+      <nav
+        aria-label="Navigation principale"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
+      >
+        <ul className="mx-auto grid h-16 max-w-lg grid-cols-5">
+          {MAIN.map((item) => {
+            const active = isActive(pathname, item.href);
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex h-full flex-col items-center justify-center gap-1 text-badge font-medium",
+                    active ? "text-accent" : "text-ink-faint hover:text-ink-soft",
+                  )}
+                >
+                  <item.icon size={22} strokeWidth={active ? 2.4 : 1.9} aria-hidden />
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls="menu-plus"
+              onClick={() => setOpen(!open)}
+              className={cn(
+                "flex h-full w-full flex-col items-center justify-center gap-1 text-badge font-medium",
+                open || moreActive ? "text-accent" : "text-ink-faint hover:text-ink-soft",
+              )}
+            >
+              {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
+              Plus
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  );
+}
+
+/** Menu latéral fixe (ordinateur, à partir de 1024 px). */
+export function SidebarNav({ header, footer }: { header: ReactNode; footer: ReactNode }) {
+  const pathname = usePathname();
+  return (
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface lg:flex">
+      <div className="flex flex-col gap-5 p-5">{header}</div>
+      <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-1 px-3">
+        {[...MAIN, ...MORE].map((item) => {
+          const active = isActive(pathname, item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors",
+                active ? "bg-accent-soft text-accent" : "text-ink-soft hover:bg-muted hover:text-ink",
+              )}
+            >
+              <item.icon size={20} strokeWidth={active ? 2.4 : 1.9} aria-hidden />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="border-t border-line p-4">{footer}</div>
+    </aside>
+  );
+}

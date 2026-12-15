@@ -1,21 +1,28 @@
+import { ChevronLeft, ChevronRight, Plus, Utensils, X } from "lucide-react";
 import Link from "next/link";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm } from "@/components/ui/action-form";
-import { Card, CheckboxGroup, Empty, Field, PageTitle, Select } from "@/components/ui/form";
-import { addDaysTo, formatWeekday, mondayOf, todayIn } from "@/lib/dates";
+import { MEAL_STYLE } from "@/components/ui/category-style";
+import { IconBadge } from "@/components/ui/event-card";
+import { ButtonLink, CheckboxGroup, Disclosure, Field, PageTitle, Select } from "@/components/ui/form";
+import { cn } from "@/lib/cn";
+import { addDaysTo, formatShortDay, formatWeekday, mondayOf, todayIn } from "@/lib/dates";
+import { capitalize } from "@/lib/format";
 import { isoDay } from "@/lib/validation";
 import { listChildren } from "@/modules/children/service";
 import { deleteMealEntryAction, planMealAction } from "@/modules/meals/actions";
 import { MEAL_FIELD_LABELS, MEAL_SLOT_LABELS } from "@/modules/meals/labels";
-import { MEAL_SLOTS } from "@/modules/meals/validation";
 import { listMealPlan, listRecipes } from "@/modules/meals/service";
+import { MEAL_SLOTS } from "@/modules/meals/validation";
 import { getHouseholdContext } from "@/server/context";
 import { can } from "@/server/permissions";
+import { MealTabs } from "./tabs";
 
 export default async function MealsPage({ searchParams }: PageProps<"/repas">) {
   const ctx = await getHouseholdContext();
+  const params = await searchParams;
   const today = todayIn(ctx.timezone);
-  const requested = isoDay.safeParse((await searchParams).semaine);
+  const requested = isoDay.safeParse(params.semaine);
   const monday = mondayOf(requested.success ? requested.data : today);
   const days = Array.from({ length: 7 }, (_, i) => addDaysTo(monday, i));
   const [entries, recipes, kids] = await Promise.all([
@@ -25,75 +32,122 @@ export default async function MealsPage({ searchParams }: PageProps<"/repas">) {
   ]);
   const canWrite = can(ctx.role, "content.write");
   const slotOrder = (slot: string) => MEAL_SLOTS.indexOf(slot as (typeof MEAL_SLOTS)[number]);
+  const isThisWeek = days.includes(today);
+  const weekQuery = isThisWeek ? "" : `semaine=${monday}&`;
 
   return (
-    <>
+    <div className="flex w-full max-w-3xl flex-col gap-5">
       <PageTitle
+        icon={<Utensils size={24} aria-hidden />}
         aside={
-          <Link href="/repas/recettes" className="rounded border border-neutral-800 px-3 py-1 text-sm">
-            Recettes
-          </Link>
+          canWrite ? (
+            <Link
+              href={`/repas?${weekQuery}planifier=1#planifier`}
+              aria-label="Planifier un repas"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-on-accent shadow-accent hover:bg-accent-hover"
+            >
+              <Plus size={20} aria-hidden />
+            </Link>
+          ) : null
         }
       >
-        Repas de la semaine
+        Repas
       </PageTitle>
-      <nav className="flex gap-4 text-sm">
-        <Link className="underline" href={`/repas?semaine=${addDaysTo(monday, -7)}`}>
-          ← Semaine précédente
-        </Link>
-        <Link className="underline" href="/repas">
-          Cette semaine
-        </Link>
-        <Link className="underline" href={`/repas?semaine=${addDaysTo(monday, 7)}`}>
-          Semaine suivante →
-        </Link>
-      </nav>
+      <MealTabs active="semaine" />
 
-      {days.map((day) => {
-        const dayEntries = entries
-          .filter((e) => e.day === day)
-          .sort((x, y) => slotOrder(x.slot) - slotOrder(y.slot));
-        return (
-          <Card key={day} title={`${formatWeekday(day)}${day === today ? " (aujourd'hui)" : ""}`}>
-            {dayEntries.length === 0 ? (
-              <Empty>Rien de prévu.</Empty>
-            ) : (
-              <ul className="flex flex-col divide-y divide-neutral-200">
-                {dayEntries.map((e) => (
-                  <li key={e.id} className="flex items-start justify-between gap-3 py-2">
-                    <div className="flex flex-col">
-                      <span className="text-sm text-neutral-600">{MEAL_SLOT_LABELS[e.slot]}</span>
-                      {e.recipeId ? (
-                        <Link href={`/repas/recettes/${e.recipeId}`} className="font-medium underline">
-                          {e.label}
-                        </Link>
-                      ) : (
-                        <span className="font-medium">{e.label}</span>
-                      )}
-                      <span className="text-sm text-neutral-600">
-                        {[e.children.length ? `Pour : ${e.children.map((c) => c.name).join(", ")}` : null, e.notes]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </span>
-                    </div>
-                    {canWrite ? <ActionButton action={deleteMealEntryAction} id={e.id} label="Retirer" /> : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        );
-      })}
+      <div className="flex items-center justify-between gap-3">
+        <Link href={`/repas?semaine=${addDaysTo(monday, -7)}`} aria-label="Semaine précédente" className="rounded-full p-1.5 text-ink-faint hover:bg-muted hover:text-ink">
+          <ChevronLeft size={18} aria-hidden />
+        </Link>
+        <span className="text-meta font-semibold text-ink">
+          {isThisWeek ? "Cette semaine" : `Semaine du ${formatWeekday(monday).replace(/^\S+ /, "")}`}
+        </span>
+        <Link href={`/repas?semaine=${addDaysTo(monday, 7)}`} aria-label="Semaine suivante" className="rounded-full p-1.5 text-ink-faint hover:bg-muted hover:text-ink">
+          <ChevronRight size={18} aria-hidden />
+        </Link>
+      </div>
+
+      <ol className="flex flex-col gap-3">
+        {days.map((day) => {
+          const dayEntries = entries
+            .filter((e) => e.day === day)
+            .sort((x, y) => slotOrder(x.slot) - slotOrder(y.slot));
+          const [weekday, dayNumber] = formatShortDay(day).split(" ");
+          const isToday = day === today;
+          return (
+            <li
+              key={day}
+              className={cn(
+                "flex gap-3 rounded-2xl border p-3 shadow-card",
+                isToday ? "border-accent/30 bg-accent-soft" : "border-line bg-surface",
+              )}
+            >
+              <div className="flex w-11 shrink-0 flex-col items-center pt-1.5">
+                <span className={cn("text-badge font-medium", isToday ? "text-accent" : "text-ink-soft")}>
+                  {capitalize(weekday ?? "")}
+                </span>
+                <span className="font-heading text-lg font-bold text-ink">{dayNumber}</span>
+              </div>
+              {dayEntries.length === 0 ? (
+                <p className="flex flex-1 items-center text-meta text-ink-faint">Rien de prévu</p>
+              ) : (
+                <ul className="flex min-w-0 flex-1 flex-col gap-2">
+                  {dayEntries.map((e) => (
+                    <li key={e.id} className="flex items-center gap-3">
+                      <IconBadge icon={MEAL_STYLE.icon} tone={MEAL_STYLE.tone} size="lg" />
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        {e.recipeId ? (
+                          <Link href={`/repas/recettes/${e.recipeId}`} className="text-h3 font-semibold text-ink hover:text-accent">
+                            {e.label}
+                          </Link>
+                        ) : (
+                          <span className="text-h3 font-semibold text-ink">{e.label}</span>
+                        )}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-meta text-ink-soft">{MEAL_SLOT_LABELS[e.slot]}</span>
+                          {e.children.map((c) => (
+                            <span key={c.id} className="rounded-full bg-kids-soft px-2 py-0.5 text-badge font-medium text-kids">
+                              {c.name}
+                            </span>
+                          ))}
+                        </div>
+                        {e.notes ? <span className="text-meta text-ink-soft">{e.notes}</span> : null}
+                      </div>
+                      {canWrite ? (
+                        <ActionButton
+                          action={deleteMealEntryAction}
+                          id={e.id}
+                          label={`Retirer ${e.label} du planning`}
+                          icon={<X size={16} aria-hidden />}
+                          iconOnly
+                        />
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ol>
 
       {canWrite ? (
-        <Card title="Planifier un repas">
+        <Disclosure
+          id="planifier"
+          open={params.planifier === "1"}
+          summary={
+            <>
+              <Plus size={18} aria-hidden /> Planifier un repas
+            </>
+          }
+        >
           <ActionForm action={planMealAction} submitLabel="Ajouter au planning" labels={MEAL_FIELD_LABELS} resetOnSuccess>
             <div className="grid grid-cols-2 gap-3">
               <Select
                 label="Jour"
                 name="day"
-                defaultValue={days.includes(today) ? today : monday}
-                options={days.map((d) => ({ value: d, label: formatWeekday(d) }))}
+                defaultValue={isThisWeek ? today : monday}
+                options={days.map((d) => ({ value: d, label: capitalize(formatWeekday(d)) }))}
               />
               <Select
                 label="Moment"
@@ -106,7 +160,7 @@ export default async function MealsPage({ searchParams }: PageProps<"/repas">) {
               label="Recette"
               name="recipeId"
               options={[
-                { value: "", label: "— Pas de recette (écrire le repas ci-dessous) —" },
+                { value: "", label: "Pas de recette (écrire le repas ci-dessous)" },
                 ...recipes.map((r) => ({ value: r.id, label: `${r.isFavorite ? "★ " : ""}${r.name}` })),
               ]}
             />
@@ -118,8 +172,12 @@ export default async function MealsPage({ searchParams }: PageProps<"/repas">) {
               options={kids.map((k) => ({ value: k.id, label: k.firstName }))}
             />
           </ActionForm>
-        </Card>
+        </Disclosure>
       ) : null}
-    </>
+
+      <ButtonLink href="/repas/recettes" variant="soft" className="w-full">
+        Voir mes recettes
+      </ButtonLink>
+    </div>
   );
 }

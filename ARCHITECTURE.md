@@ -103,7 +103,7 @@ src/app/            pages : (auth)/connexion, (auth)/inscription, bienvenue, inv
 src/modules/<m>/    households, children, calendar, meals, shopping, tasks
                     chacun : schema.ts, validation.ts, repository.ts, service.ts, actions.ts, labels.ts
 src/server/         auth/, db/ (client, tenant, rls, schema), context.ts, permissions.ts, errors.ts, env.ts
-src/components/ui/  composants neutres
+src/components/ui/  design system (voir DESIGN.md) : navigation, cartes, barre famille, semaine…
 src/lib/            dates (âge, fuseaux), jetons, redirections sûres
 drizzle/            migrations SQL versionnées
 scripts/            init.sql (rôles et bases), migrate.ts

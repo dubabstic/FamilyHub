@@ -1,14 +1,23 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+
+// Polices téléchargées à la construction et servies par l'app (aucun appel à Google côté visiteur).
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-inter" });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-jakarta" });
 
 export const metadata: Metadata = {
   title: "FamilyHub",
-  description: "Organisation familiale partagée",
+  description: "Une famille bien organisée, une vie plus sereine.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#faf8f5",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className="h-full">
+    <html lang="fr" className={`h-full ${inter.variable} ${jakarta.variable}`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

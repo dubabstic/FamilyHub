@@ -1,39 +1,49 @@
-import Link from "next/link";
+import { LogOut } from "lucide-react";
+import { BottomNav, SidebarNav } from "@/components/ui/app-nav";
+import { Avatar } from "@/components/ui/avatar";
+import { Logo } from "@/components/ui/illustrations";
 import { signOutAction } from "@/server/auth/actions";
 import { getHouseholdContext } from "@/server/context";
 
-const NAV = [
-  { href: "/agenda", label: "Agenda" },
-  { href: "/repas", label: "Repas" },
-  { href: "/courses", label: "Courses" },
-  { href: "/taches", label: "Tâches" },
-  { href: "/enfants", label: "Enfants" },
-  { href: "/famille", label: "Famille" },
-] as const;
-
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getHouseholdContext();
+
+  const signOut = (
+    <form action={signOutAction}>
+      <button
+        type="submit"
+        className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-ink-soft hover:bg-muted hover:text-ink"
+      >
+        <LogOut size={20} aria-hidden />
+        Se déconnecter
+      </button>
+    </form>
+  );
+
   return (
     <div className="flex min-h-full flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-300 px-4 py-3">
-        <div className="flex items-center gap-4">
-          <span className="font-semibold">{ctx.householdName}</span>
-          <nav className="flex gap-3 text-sm">
-            {NAV.map((item) => (
-              <Link key={item.href} href={item.href} className="underline">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-        <form action={signOutAction} className="flex items-center gap-3 text-sm">
-          <span>{ctx.user.name}</span>
-          <button type="submit" className="underline">
-            Se déconnecter
-          </button>
-        </form>
-      </header>
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4">{children}</main>
+      <SidebarNav
+        header={
+          <>
+            <Logo />
+            {/* Un seul foyer actif en V1 : on affiche son nom (le choix du foyer viendra plus tard). */}
+            <div className="flex items-center gap-3 rounded-2xl bg-muted p-3">
+              <Avatar id={ctx.householdId} name={ctx.householdName} size="sm" decorative />
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate text-sm font-semibold text-ink">{ctx.householdName}</span>
+                <span className="truncate text-badge text-ink-soft">{ctx.user.name}</span>
+              </div>
+            </div>
+          </>
+        }
+        footer={signOut}
+      />
+      <BottomNav footer={signOut} />
+      <div className="flex flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10 lg:pl-60">
+        <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-5 pt-6 lg:px-10 lg:pt-10">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

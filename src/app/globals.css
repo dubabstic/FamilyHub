@@ -1,8 +1,87 @@
 @import "tailwindcss";
 
-/* Interface neutre et temporaire : la direction artistique viendra plus tard. */
-body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: #fff;
-  color: #171717;
+/*
+ * FamilyHub — design system « Minimaliste premium & organique chaleureux ».
+ * Toutes les couleurs de l'app passent par ces jetons : aucune couleur en dur dans les composants.
+ * (Tailwind 4 se configure ici, dans @theme : il n'y a plus de tailwind.config.ts.)
+ */
+@theme {
+  /* Surfaces */
+  --color-canvas: #faf8f5;
+  --color-surface: #ffffff;
+  --color-muted: #f3efea;
+  --color-plum: #2d1e3e;
+
+  /* Textes */
+  --color-ink: #2d1e3e;
+  --color-ink-soft: #6e6578;
+  --color-ink-faint: #9e96a6;
+  --color-on-accent: #ffffff;
+
+  /* Bordures */
+  --color-line: #eae4dc;
+
+  /* Action & identité */
+  --color-accent: #ff7a59;
+  --color-accent-hover: #f26644;
+  --color-accent-soft: #fff0eb;
+
+  /* Catégories : fond pastel + couleur soutenue */
+  --color-health: #1fa382;
+  --color-health-soft: #e6f6f2;
+  --color-kids: #8b6cd9;
+  --color-kids-soft: #f3eeff;
+  --color-family: #ff7a59;
+  --color-family-soft: #fff0eb;
+  --color-meals: #e09f24;
+  --color-meals-soft: #fef6e4;
+  --color-school: #4d82e5;
+  --color-school-soft: #ebf2fe;
+
+  /* Erreurs : on réutilise le corail soutenu, pas de rouge hors palette */
+  --color-danger: #f26644;
+
+  /* Typographie (polices chargées par next/font dans app/layout.tsx) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --text-h1: 1.5rem;
+  --text-h2: 1rem;
+  --text-h3: 0.9375rem;
+  --text-meta: 0.8125rem;
+  --text-badge: 0.6875rem;
+
+  /* Ombres */
+  --shadow-card: 0 4px 20px -4px rgb(45 30 62 / 0.05);
+  --shadow-accent: 0 6px 16px -6px rgb(255 122 89 / 0.6);
+  --shadow-soft: 0 2px 8px -2px rgb(45 30 62 / 0.08);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+  ::placeholder {
+    color: var(--color-ink-faint);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-health);
+  }
 }
