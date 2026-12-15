@@ -2,7 +2,8 @@ import "server-only";
 import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
 import { child } from "@/modules/children/schema";
 import type { Tx } from "@/server/db/tenant";
-import { mealPlanEntry, mealPlanEntryChild, recipe, recipeIngredient, type MealSlot } from "./schema";
+import type { FoodGroup } from "./foods";
+import { food, mealPlanEntry, mealPlanEntryChild, mealPlanEntryFood, recipe, recipeIngredient, type MealSlot } from "./schema";
 
 export function listRecipes(tx: Tx, householdId: string) {
   return tx
@@ -105,19 +106,60 @@ export async function listMealEntries(tx: Tx, householdId: string, fromDay: stri
   }));
 }
 
-export async function insertMealEntry(
+type MealEntryValues = { day: string; slot: MealSlot; recipeId: string | null; label: string; notes: string | null };
+
+async function insertMealEntryLinks(
   tx: Tx,
   householdId: string,
-  values: { day: string; slot: MealSlot; recipeId: string | null; label: string; notes: string | null },
+  entryId: string,
   childIds: readonly string[],
+  foodIds: readonly string[],
 ) {
-  const [row] = await tx.insert(mealPlanEntry).values({ householdId, ...values }).returning();
   if (childIds.length > 0) {
     await tx
       .insert(mealPlanEntryChild)
-      .values([...new Set(childIds)].map((childId) => ({ householdId, entryId: row!.id, childId })));
+      .values([...new Set(childIds)].map((childId) => ({ householdId, entryId, childId })));
   }
+  if (foodIds.length > 0) {
+    await tx.insert(mealPlanEntryFood).values(foodIds.map((foodId) => ({ householdId, entryId, foodId })));
+  }
+}
+
+export async function insertMealEntry(
+  tx: Tx,
+  householdId: string,
+  values: MealEntryValues,
+  childIds: readonly string[],
+  foodIds: readonly string[],
+) {
+  const [row] = await tx.insert(mealPlanEntry).values({ householdId, ...values }).returning();
+  await insertMealEntryLinks(tx, householdId, row!.id, childIds, foodIds);
   return row!;
+}
+
+/** Remplace le contenu d'un repas prévu, y compris ses enfants et ses aliments. */
+export async function replaceMealEntry(
+  tx: Tx,
+  householdId: string,
+  id: string,
+  values: MealEntryValues,
+  childIds: readonly string[],
+  foodIds: readonly string[],
+) {
+  const [row] = await tx
+    .update(mealPlanEntry)
+    .set(values)
+    .where(and(eq(mealPlanEntry.householdId, householdId), eq(mealPlanEntry.id, id)))
+    .returning();
+  if (!row) return null;
+  await tx
+    .delete(mealPlanEntryChild)
+    .where(and(eq(mealPlanEntryChild.householdId, householdId), eq(mealPlanEntryChild.entryId, id)));
+  await tx
+    .delete(mealPlanEntryFood)
+    .where(and(eq(mealPlanEntryFood.householdId, householdId), eq(mealPlanEntryFood.entryId, id)));
+  await insertMealEntryLinks(tx, householdId, id, childIds, foodIds);
+  return row;
 }
 
 export async function deleteMealEntry(tx: Tx, householdId: string, id: string) {
@@ -126,4 +168,49 @@ export async function deleteMealEntry(tx: Tx, householdId: string, id: string) {
     .where(and(eq(mealPlanEntry.householdId, householdId), eq(mealPlanEntry.id, id)))
     .returning({ id: mealPlanEntry.id });
   return rows.length > 0;
+}
+
+/* ---------- Aliments ---------- */
+
+export function listFoods(tx: Tx, householdId: string) {
+  return tx.select().from(food).where(eq(food.householdId, householdId)).orderBy(asc(food.name));
+}
+
+type FoodValues = { name: string; group: FoodGroup; category: string };
+
+/** Ajoute des aliments ; ceux qui existent déjà (même nom) sont ignorés. */
+export function insertFoods(tx: Tx, householdId: string, foods: FoodValues[]) {
+  return tx
+    .insert(food)
+    .values(foods.map((f) => ({ householdId, ...f })))
+    .onConflictDoNothing()
+    .returning();
+}
+
+export async function setFoodHidden(tx: Tx, householdId: string, id: string, isHidden: boolean) {
+  const rows = await tx
+    .update(food)
+    .set({ isHidden })
+    .where(and(eq(food.householdId, householdId), eq(food.id, id)))
+    .returning({ id: food.id });
+  return rows.length > 0;
+}
+
+/** Aliments des repas composés sur la période (bornes incluses). */
+export function listMealFoods(tx: Tx, householdId: string, fromDay: string, toDay: string) {
+  return tx
+    .select({
+      entryId: mealPlanEntry.id,
+      day: mealPlanEntry.day,
+      foodId: food.id,
+      name: food.name,
+      category: food.category,
+    })
+    .from(mealPlanEntryFood)
+    .innerJoin(mealPlanEntry, eq(mealPlanEntry.id, mealPlanEntryFood.entryId))
+    .innerJoin(food, eq(food.id, mealPlanEntryFood.foodId))
+    .where(
+      and(eq(mealPlanEntryFood.householdId, householdId), gte(mealPlanEntry.day, fromDay), lte(mealPlanEntry.day, toDay)),
+    )
+    .orderBy(asc(mealPlanEntry.day), asc(mealPlanEntry.createdAt), asc(food.name));
 }

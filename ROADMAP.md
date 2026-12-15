@@ -49,7 +49,21 @@ métier : jetons de couleur et polices, navigation mobile (barre du bas) et ordi
 écran **Accueil** (résumé du jour, à venir, à faire), agenda par jour avec filtre par membre, repas en onglets,
 courses avec progression, tâches en 3 onglets, fiche enfant en onglets. Détails et écarts : [DESIGN.md](DESIGN.md).
 
+## Améliorations demandées par la famille (15/12/2026, branche `claude/modifs-en-direct`)
+
+- [x] Agenda : vue Mois, en plus de la vue Semaine
+- [x] Semaine de crèche : qui dépose et qui va rechercher l'enfant, sans rien écrire ; reprise de la semaine précédente
+- [x] Composer un repas : légumes, féculent, protéine ; bouton « Mélanger » (associations proches des 30 idées de départ,
+      sans répéter les 2 dernières semaines) ; aliments ajoutés aux courses depuis les menus
+- [x] Animations (Motion) : pastille qui glisse, appui sur les boutons et cartes, cases cochées, filtre par personne,
+      tiroirs de création ; respect du réglage « réduire les animations »
+- [x] Repas : la carte d'un jour s'ouvre pour faire le menu sur place (aliments, recette ou texte libre) ;
+      un repas déjà prévu peut être modifié
+
 ## Plus tard (hors V1)
+
+Import de l'agenda Apple (reporté).
+
 
 Écran des tâches récurrentes, notifications, photos (enfants, plats), taille et poids des enfants, envoi des invitations par email, vérification d'adresse, choix du foyer actif, rôle « aidant »,
 synchronisation temps réel, application mobile, suivi sommeil/repas/développement.

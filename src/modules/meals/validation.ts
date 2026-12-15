@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { idSchema, isoDay, optionalNumber, optionalText } from "@/lib/validation";
 import { CATEGORY_VALUES } from "@/modules/shopping/categories";
+import { FOOD_GROUPS } from "./foods";
 
 export const MEAL_SLOTS = ["breakfast", "lunch", "snack", "dinner"] as const;
 
@@ -35,3 +36,22 @@ export const mealEntrySchema = z
     message: "Choisissez une recette ou écrivez le repas.",
   });
 export type MealEntryInput = z.input<typeof mealEntrySchema>;
+
+export const foodSchema = z.object({
+  name: z.string().trim().min(1, "Le nom de l'aliment est obligatoire.").max(40, "40 caractères maximum."),
+  group: z.enum(FOOD_GROUPS, "Famille d'aliment invalide."),
+});
+export type FoodInput = z.input<typeof foodSchema>;
+
+export const composedMealSchema = z.object({
+  day: isoDay,
+  slot: z.enum(MEAL_SLOTS, "Moment du repas invalide."),
+  foodIds: z
+    .array(idSchema)
+    .min(1, "Choisissez au moins un aliment.")
+    .max(5, "5 aliments maximum.")
+    .transform((ids) => [...new Set(ids)]),
+  notes: optionalText(500),
+  childIds: z.array(idSchema).max(20).default([]),
+});
+export type ComposedMealInput = z.input<typeof composedMealSchema>;

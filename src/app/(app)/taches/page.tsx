@@ -2,11 +2,13 @@ import { CheckCircle2, Clock, Play, Plus } from "lucide-react";
 import Link from "next/link";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm } from "@/components/ui/action-form";
+import { AnimatedList } from "@/components/ui/animated-list";
 import { Avatar } from "@/components/ui/avatar";
-import { Card, Disclosure, Empty, PageTitle, RowList } from "@/components/ui/form";
+import { buttonStyles, Card, Empty, PageTitle } from "@/components/ui/form";
 import { StarIllustration } from "@/components/ui/illustrations";
 import { RoundCheck } from "@/components/ui/round-check";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { SheetButton } from "@/components/ui/sheet";
 import { cn } from "@/lib/cn";
 import { formatRelativeDay, todayIn } from "@/lib/dates";
 import { listMembers } from "@/modules/households/service";
@@ -37,6 +39,11 @@ export default async function TasksPage({ searchParams }: PageProps<"/taches">) 
   const tasks = view === "a-faire" ? todo : view === "en-cours" ? doing : done;
   const today = todayIn(ctx.timezone);
   const canWrite = can(ctx.role, "content.write");
+  const addTaskForm = (
+    <ActionForm action={createTaskAction} submitLabel="Ajouter" labels={TASK_FIELD_LABELS} resetOnSuccess>
+      <TaskFields members={members.map((m) => ({ value: m.id, label: m.displayName }))} />
+    </ActionForm>
+  );
 
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
@@ -44,13 +51,14 @@ export default async function TasksPage({ searchParams }: PageProps<"/taches">) 
         icon={<CheckCircle2 size={24} aria-hidden />}
         aside={
           canWrite ? (
-            <Link
-              href="/taches?ajouter=1#ajouter"
-              aria-label="Ajouter une tâche"
+            <SheetButton
+              title="Nouvelle tâche"
+              label="Ajouter une tâche"
+              trigger={<Plus size={20} aria-hidden />}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-on-accent shadow-accent hover:bg-accent-hover"
             >
-              <Plus size={20} aria-hidden />
-            </Link>
+              {addTaskForm}
+            </SheetButton>
           ) : null
         }
       >
@@ -78,12 +86,16 @@ export default async function TasksPage({ searchParams }: PageProps<"/taches">) 
         </Card>
       ) : (
         <Card className="py-1">
-          <RowList>
-            {tasks.map((t) => {
+          <AnimatedList
+            className="divide-y divide-line"
+            itemClassName="flex items-center gap-1 bg-surface py-1"
+            items={tasks.map((t) => {
               const late = t.dueOn !== null && t.dueOn < today && t.status !== "done";
               const isDone = t.status === "done";
-              return (
-                <li key={t.id} className="flex items-center gap-1 py-1">
+              return {
+                key: t.id,
+                content: (
+                  <>
                   {canWrite ? (
                     <RoundCheck
                       action={setTaskStatusAction}
@@ -133,27 +145,26 @@ export default async function TasksPage({ searchParams }: PageProps<"/taches">) 
                   {t.assigneeMemberId && t.assigneeName ? (
                     <Avatar id={t.assigneeMemberId} name={t.assigneeName} size="sm" />
                   ) : null}
-                </li>
-              );
+                  </>
+                ),
+              };
             })}
-          </RowList>
+          />
         </Card>
       )}
 
       {canWrite && view !== "terminees" ? (
-        <Disclosure
-          id="ajouter"
-          open={params.ajouter === "1"}
-          summary={
+        <SheetButton
+          title="Nouvelle tâche"
+          trigger={
             <>
               <Plus size={18} aria-hidden /> Ajouter une tâche
             </>
           }
+          className={cn(buttonStyles.primary, "w-full")}
         >
-          <ActionForm action={createTaskAction} submitLabel="Ajouter" labels={TASK_FIELD_LABELS} resetOnSuccess>
-            <TaskFields members={members.map((m) => ({ value: m.id, label: m.displayName }))} />
-          </ActionForm>
-        </Disclosure>
+          {addTaskForm}
+        </SheetButton>
       ) : null}
     </div>
   );

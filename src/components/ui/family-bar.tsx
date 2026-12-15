@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
-import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { Avatar } from "./avatar";
+import { PressLink } from "./press";
 
 export type FamilyPerson = { id: string; name: string };
 
@@ -42,15 +42,15 @@ export function FamilyBar({
           </>
         );
         return hrefFor ? (
-          <Link
+          <PressLink
             key={person.id}
             href={hrefFor(active ? null : person.id)}
             aria-pressed={active}
-            className="flex shrink-0 flex-col items-center gap-1.5 transition-transform"
+            className="flex shrink-0 flex-col items-center gap-1.5"
             scroll={false}
           >
             {content}
-          </Link>
+          </PressLink>
         ) : (
           <div key={person.id} className="flex shrink-0 flex-col items-center gap-1.5">
             {content}
@@ -58,7 +58,7 @@ export function FamilyBar({
         );
       })}
       {addHref ? (
-        <Link href={addHref} className="flex shrink-0 flex-col items-center gap-1.5">
+        <PressLink href={addHref} className="flex shrink-0 flex-col items-center gap-1.5">
           <span
             className={cn(
               "inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed",
@@ -68,7 +68,7 @@ export function FamilyBar({
             <Plus size={18} aria-hidden />
           </span>
           <span className={cn("text-badge font-medium", label)}>Ajouter</span>
-        </Link>
+        </PressLink>
       ) : null}
     </div>
   );

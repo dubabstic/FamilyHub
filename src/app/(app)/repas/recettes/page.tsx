@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/ui/action-form";
 import { MEAL_STYLE } from "@/components/ui/category-style";
 import { IconBadge } from "@/components/ui/event-card";
 import { Card, Disclosure, Empty, PageTitle, RowList } from "@/components/ui/form";
+import { PressLink } from "@/components/ui/press";
 import { createRecipeAction } from "@/modules/meals/actions";
 import { MEAL_FIELD_LABELS } from "@/modules/meals/labels";
 import { listRecipes } from "@/modules/meals/service";
@@ -22,13 +23,13 @@ export default async function RecipesPage({ searchParams }: PageProps<"/repas/re
         icon={<Utensils size={24} aria-hidden />}
         aside={
           canWrite ? (
-            <Link
+            <PressLink
               href="/repas/recettes?nouvelle=1#nouvelle"
               aria-label="Nouvelle recette"
               className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-on-accent shadow-accent hover:bg-accent-hover"
             >
               <Plus size={20} aria-hidden />
-            </Link>
+            </PressLink>
           ) : null
         }
       >

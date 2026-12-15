@@ -83,3 +83,23 @@ export function formatRelativeDay(day: string, today: string): string {
   if (day === addDaysTo(today, -1)) return "Hier";
   return format(parseISO(day), "EEE d MMM", { locale: fr });
 }
+
+/** Mois et année, ex. « décembre 2026 ». */
+export function formatMonth(day: string): string {
+  return format(parseISO(day), "MMMM yyyy", { locale: fr });
+}
+
+/** Premier jour du mois situé `months` mois avant ou après celui de ce jour. */
+export function firstOfMonth(day: string, months = 0): string {
+  const [y, m] = day.split("-").map(Number) as [number, number];
+  return new Date(Date.UTC(y, m - 1 + months, 1)).toISOString().slice(0, 10);
+}
+
+/** Jours affichés pour un mois : semaines complètes, du lundi au dimanche. */
+export function monthDays(day: string): string[] {
+  const from = mondayOf(firstOfMonth(day));
+  const next = firstOfMonth(day, 1);
+  const days: string[] = [];
+  for (let d = from; d < next || days.length % 7 !== 0; d = addDaysTo(d, 1)) days.push(d);
+  return days;
+}

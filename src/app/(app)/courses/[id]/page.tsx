@@ -1,12 +1,14 @@
 import { Plus, ShoppingCart, Sparkles, X } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm } from "@/components/ui/action-form";
+import { AnimatedList } from "@/components/ui/animated-list";
 import { AutoRefresh } from "@/components/ui/auto-refresh";
-import { Card, DangerRow, Disclosure, Empty, Field, PageTitle, RowList, SectionTitle, Select } from "@/components/ui/form";
+import { buttonStyles, Card, DangerRow, Disclosure, Empty, Field, PageTitle, SectionTitle, Select } from "@/components/ui/form";
 import { StarIllustration } from "@/components/ui/illustrations";
 import { ProgressBar, ProgressRing } from "@/components/ui/progress";
+import { SheetButton } from "@/components/ui/sheet";
+import { cn } from "@/lib/cn";
 import { addDaysTo, mondayOf, todayIn } from "@/lib/dates";
 import { formatQuantity } from "@/lib/format";
 import { addItemAction, clearCheckedAction, deleteItemAction, deleteListAction } from "@/modules/shopping/actions";
@@ -18,9 +20,8 @@ import { can } from "@/server/permissions";
 import { GenerateFromMealsForm } from "./generate-form";
 import { ItemCheckbox } from "./item-row";
 
-export default async function ShoppingListPage({ params, searchParams }: PageProps<"/courses/[id]">) {
+export default async function ShoppingListPage({ params }: PageProps<"/courses/[id]">) {
   const { id } = await params;
-  const query = await searchParams;
   const ctx = await getHouseholdContext();
   const list = await getList(ctx, id).catch((error: unknown) => {
     if (error instanceof AppError && error.code === "NOT_FOUND") notFound();
@@ -33,6 +34,24 @@ export default async function ShoppingListPage({ params, searchParams }: PagePro
   const label = (i: (typeof list.items)[number]) =>
     [formatQuantity(i.quantity, i.unit), i.name].filter(Boolean).join(" ");
 
+  const addItemForm = (
+    <ActionForm
+      action={addItemAction}
+      submitLabel="Ajouter"
+      labels={{ name: "Article", quantity: "Quantité", unit: "Unité", category: "Rayon" }}
+      resetOnSuccess
+      addedMessage="Ajouté à la liste. Vous pouvez saisir le suivant."
+    >
+      <input type="hidden" name="listId" value={list.id} />
+      <Field label="Article" name="name" required maxLength={80} placeholder="Ex. couches taille 4" />
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Quantité" name="quantity" inputMode="decimal" />
+        <Field label="Unité" name="unit" maxLength={20} />
+      </div>
+      <Select label="Rayon" name="category" defaultValue="autre" options={SHOPPING_CATEGORIES} />
+    </ActionForm>
+  );
+
   return (
     <>
       <AutoRefresh />
@@ -41,13 +60,14 @@ export default async function ShoppingListPage({ params, searchParams }: PagePro
         back={{ href: "/courses?toutes", label: "Toutes les listes" }}
         aside={
           canWrite ? (
-            <Link
-              href={`/courses/${list.id}?ajouter=1#ajouter`}
-              aria-label="Ajouter un article"
+            <SheetButton
+              title="Ajouter un article"
+              label="Ajouter un article"
+              trigger={<Plus size={20} aria-hidden />}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-on-accent shadow-accent hover:bg-accent-hover"
             >
-              <Plus size={20} aria-hidden />
-            </Link>
+              {addItemForm}
+            </SheetButton>
           ) : null
         }
       >
@@ -86,31 +106,36 @@ export default async function ShoppingListPage({ params, searchParams }: PagePro
               <section key={category.value} className="flex flex-col gap-2">
                 <SectionTitle>{category.label}</SectionTitle>
                 <Card className="py-1">
-                  <RowList>
-                    {items.map((i) => (
-                      <li key={i.id} className="flex items-center gap-2">
-                        {canWrite ? (
-                          <ItemCheckbox
-                            id={i.id}
-                            checked={Boolean(i.checkedAt)}
-                            label={label(i)}
-                            detail={i.checkedAt && i.checkedByName ? `Pris par ${i.checkedByName}` : undefined}
-                          />
-                        ) : (
-                          <span className="flex min-h-11 flex-1 items-center text-sm text-ink">{label(i)}</span>
-                        )}
-                        {canWrite ? (
-                          <ActionButton
-                            action={deleteItemAction}
-                            id={i.id}
-                            label={`Supprimer ${i.name}`}
-                            icon={<X size={16} aria-hidden />}
-                            iconOnly
-                          />
-                        ) : null}
-                      </li>
-                    ))}
-                  </RowList>
+                  <AnimatedList
+                    className="divide-y divide-line"
+                    itemClassName="flex items-center gap-2 bg-surface"
+                    items={items.map((i) => ({
+                      key: i.id,
+                      content: (
+                        <>
+                          {canWrite ? (
+                            <ItemCheckbox
+                              id={i.id}
+                              checked={Boolean(i.checkedAt)}
+                              label={label(i)}
+                              detail={i.checkedAt && i.checkedByName ? `Pris par ${i.checkedByName}` : undefined}
+                            />
+                          ) : (
+                            <span className="flex min-h-11 flex-1 items-center text-sm text-ink">{label(i)}</span>
+                          )}
+                          {canWrite ? (
+                            <ActionButton
+                              action={deleteItemAction}
+                              id={i.id}
+                              label={`Supprimer ${i.name}`}
+                              icon={<X size={16} aria-hidden />}
+                              iconOnly
+                            />
+                          ) : null}
+                        </>
+                      ),
+                    }))}
+                  />
                 </Card>
               </section>
             );
@@ -130,30 +155,17 @@ export default async function ShoppingListPage({ params, searchParams }: PagePro
 
         {canWrite ? (
           <div className="flex flex-col gap-3">
-            <Disclosure
-              id="ajouter"
-              open={query.ajouter === "1"}
-              summary={
+            <SheetButton
+              title="Ajouter un article"
+              trigger={
                 <>
                   <Plus size={18} aria-hidden /> Ajouter un article
                 </>
               }
+              className={cn(buttonStyles.primary, "w-full")}
             >
-              <ActionForm
-                action={addItemAction}
-                submitLabel="Ajouter"
-                labels={{ name: "Article", quantity: "Quantité", unit: "Unité", category: "Rayon" }}
-                resetOnSuccess
-              >
-                <input type="hidden" name="listId" value={list.id} />
-                <Field label="Article" name="name" required maxLength={80} placeholder="Ex. couches taille 4" />
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label="Quantité" name="quantity" inputMode="decimal" />
-                  <Field label="Unité" name="unit" maxLength={20} />
-                </div>
-                <Select label="Rayon" name="category" defaultValue="autre" options={SHOPPING_CATEGORIES} />
-              </ActionForm>
-            </Disclosure>
+              {addItemForm}
+            </SheetButton>
             <Disclosure
               summary={
                 <>

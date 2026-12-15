@@ -1,15 +1,23 @@
 import { ChevronRight, Clock, Plus } from "lucide-react";
 import Link from "next/link";
+import { ActionForm } from "@/components/ui/action-form";
+import { AnimatedList } from "@/components/ui/animated-list";
 import { Avatar } from "@/components/ui/avatar";
 import { EVENT_STYLE, MEAL_STYLE } from "@/components/ui/category-style";
+import { ChildcareCard } from "@/components/ui/childcare-card";
 import { EventCard } from "@/components/ui/event-card";
 import { FamilyBar } from "@/components/ui/family-bar";
-import { Card, Empty, RowList, SectionTitle } from "@/components/ui/form";
+import { Card, Empty, SectionTitle } from "@/components/ui/form";
 import { HomeIllustration } from "@/components/ui/illustrations";
+import { PressLink } from "@/components/ui/press";
 import { RoundCheck } from "@/components/ui/round-check";
+import { SheetButton } from "@/components/ui/sheet";
 import { cn } from "@/lib/cn";
 import { formatRelativeDay, formatShortMonth, formatWeekday, todayIn, utcToZoned } from "@/lib/dates";
+import { createEventAction } from "@/modules/calendar/actions";
+import { EVENT_FIELD_LABELS } from "@/modules/calendar/labels";
 import { listEvents } from "@/modules/calendar/service";
+import { listRuns } from "@/modules/childcare/service";
 import { listChildren } from "@/modules/children/service";
 import { listMembers } from "@/modules/households/service";
 import { MEAL_SLOT_LABELS } from "@/modules/meals/labels";
@@ -18,14 +26,16 @@ import { setTaskStatusAction } from "@/modules/tasks/actions";
 import { listOpenTasks } from "@/modules/tasks/service";
 import { getHouseholdContext } from "@/server/context";
 import { can } from "@/server/permissions";
+import { EventFields } from "../agenda/event-fields";
 
 const UPCOMING_DAYS = 7;
 
 export default async function HomePage() {
   const ctx = await getHouseholdContext();
   const today = todayIn(ctx.timezone);
-  const [events, tasks, members, kids, meals] = await Promise.all([
+  const [events, runs, tasks, members, kids, meals] = await Promise.all([
     listEvents(ctx, today, UPCOMING_DAYS),
+    listRuns(ctx, today, 1),
     listOpenTasks(ctx),
     listMembers(ctx),
     listChildren(ctx),
@@ -68,7 +78,7 @@ export default async function HomePage() {
       </header>
 
       {/* Résumé du jour, qui chevauche l'en-tête */}
-      <Link
+      <PressLink
         href="/agenda"
         className="relative -mt-10 flex items-center lg:mx-6 gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card hover:border-accent/40"
       >
@@ -87,7 +97,7 @@ export default async function HomePage() {
           </span>
         </span>
         <ChevronRight size={20} className="shrink-0 text-ink-faint" aria-hidden />
-      </Link>
+      </PressLink>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="flex flex-col gap-3">
@@ -100,7 +110,8 @@ export default async function HomePage() {
           >
             À venir
           </SectionTitle>
-          {upcoming.length === 0 ? (
+          <ChildcareCard runs={runs} />
+          {upcoming.length === 0 && runs.length === 0 ? (
             <Card>
               <Empty illustration={<HomeIllustration className="h-20 w-28" />}>
                 Rien de prévu ces 7 prochains jours.
@@ -151,11 +162,15 @@ export default async function HomePage() {
             {topTasks.length === 0 ? (
               <Empty>Aucune tâche en attente.</Empty>
             ) : (
-              <RowList>
-                {topTasks.map((t) => {
+              <AnimatedList
+                className="divide-y divide-line"
+                itemClassName="flex items-center gap-1 bg-surface py-1"
+                items={topTasks.map((t) => {
                   const late = t.dueOn !== null && t.dueOn < today;
-                  return (
-                    <li key={t.id} className="flex items-center gap-1 py-1">
+                  return {
+                    key: t.id,
+                    content: (
+                      <>
                       {canWrite ? (
                         <RoundCheck
                           action={setTaskStatusAction}
@@ -182,24 +197,31 @@ export default async function HomePage() {
                       {t.assigneeMemberId && t.assigneeName ? (
                         <Avatar id={t.assigneeMemberId} name={t.assigneeName} size="xs" />
                       ) : null}
-                    </li>
-                  );
+                      </>
+                    ),
+                  };
                 })}
-              </RowList>
+              />
             )}
           </Card>
         </section>
       </div>
 
       {canWrite ? (
-        <Link
-          href="/agenda/nouveau"
-          aria-label="Ajouter un événement"
-          title="Ajouter un événement"
+        <SheetButton
+          title="Nouvel événement"
+          label="Ajouter un événement"
+          trigger={<Plus size={24} aria-hidden />}
           className="fixed right-5 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-accent text-on-accent shadow-accent hover:bg-accent-hover lg:right-10 lg:bottom-10"
         >
-          <Plus size={24} aria-hidden />
-        </Link>
+          <ActionForm action={createEventAction} submitLabel="Créer l'événement" labels={EVENT_FIELD_LABELS}>
+            <EventFields
+              defaults={{ startDate: today }}
+              members={members.map((m) => ({ value: m.id, label: m.displayName }))}
+              kids={kids.map((k) => ({ value: k.id, label: k.firstName }))}
+            />
+          </ActionForm>
+        </SheetButton>
       ) : null}
     </>
   );

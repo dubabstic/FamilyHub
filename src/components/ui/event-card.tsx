@@ -1,9 +1,9 @@
 import type { LucideIcon } from "lucide-react";
 import { MapPin } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { AvatarStack } from "./avatar";
+import { PressLink } from "./press";
 import { TONE_CLASSES, type Tone } from "./tones";
 
 /** Badge carré arrondi 40×40 : fond pastel + icône de la catégorie. */
@@ -60,9 +60,9 @@ export function EventCard({
   const className =
     "flex items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 shadow-card transition-colors";
   return href ? (
-    <Link href={href} className={cn(className, "hover:border-accent/40")}>
+    <PressLink href={href} className={cn(className, "hover:border-accent/40")}>
       {body}
-    </Link>
+    </PressLink>
   ) : (
     <div className={className}>{body}</div>
   );

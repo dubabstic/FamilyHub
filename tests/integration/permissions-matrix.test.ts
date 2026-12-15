@@ -4,6 +4,7 @@
  */
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import * as calendar from "@/modules/calendar/service";
+import * as childcare from "@/modules/childcare/service";
 import * as children from "@/modules/children/service";
 import * as households from "@/modules/households/service";
 import * as meals from "@/modules/meals/service";
@@ -65,6 +66,11 @@ describe("un rôle en lecture seule (futur « caregiver »)", () => {
       ["meals.deleteIngredient", () => meals.deleteIngredient(ro, FAKE_ID)],
       ["meals.planMeal", () => meals.planMeal(ro, {} as never)],
       ["meals.deleteMealEntry", () => meals.deleteMealEntry(ro, FAKE_ID)],
+      ["meals.composeMeal", () => meals.composeMeal(ro, {} as never)],
+      ["meals.addFood", () => meals.addFood(ro, {} as never)],
+      ["meals.setFoodHidden", () => meals.setFoodHidden(ro, FAKE_ID, true)],
+      ["childcare.setRun", () => childcare.setRun(ro, {} as never)],
+      ["childcare.copyPreviousWeek", () => childcare.copyPreviousWeek(ro, {} as never)],
       ["shopping.createList", () => shopping.createList(ro, { name: "X" })],
       ["shopping.deleteList", () => shopping.deleteList(ro, FAKE_ID)],
       ["shopping.addItem", () => shopping.addItem(ro, FAKE_ID, {} as never)],
