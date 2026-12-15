@@ -20,6 +20,7 @@ fichiers `schema.ts`). Migrations SQL versionnées dans `drizzle/`.
 | `session` | token (unique), expires_at, user_id, ip_address, user_agent |
 | `account` | provider_id, account_id, user_id, password (haché par Better Auth) |
 | `verification` | jetons temporaires de Better Auth |
+| `auth_rate_limit` | compteurs anti-force brute : clé = empreinte de l'email ou de l'IP, nombre d'essais, début de fenêtre (Phase 4) |
 
 ### Foyers
 

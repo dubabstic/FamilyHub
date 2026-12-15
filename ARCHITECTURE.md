@@ -64,7 +64,18 @@ Rôles fixes par foyer, définis dans `src/server/permissions.ts` (pas en base) 
 | Inviter / retirer des membres | oui | non | non |
 | Renommer le foyer | oui | non | non |
 
-Le propriétaire ne peut pas être retiré, ni se retirer lui-même.
+Le propriétaire ne peut pas être retiré, ni se retirer lui-même. Les droits sont vérifiés dans les
+services (pas seulement en masquant des boutons) : `tests/integration/permissions-matrix.test.ts` le contrôle.
+
+## Connexion : protections
+
+- Mots de passe de 10 à 128 caractères, hachés par Better Auth ; sessions de 30 jours stockées en base.
+- **Limite de tentatives** (`src/server/auth/rate-limit.ts`, table `auth_rate_limit`) : 10 essais de connexion
+  par email et 30 par adresse IP sur 15 minutes, 10 inscriptions par IP et par heure. Les compteurs sont
+  en base (fonctionne avec plusieurs serveurs) et ne contiennent que des empreintes, jamais l'email en clair.
+  Revers connu : quelqu'un qui connaît l'email d'un parent peut bloquer sa connexion 15 minutes.
+- **En-têtes de sécurité** (`next.config.ts`) : interdiction d'afficher l'app dans un cadre, `Referrer-Policy:
+  same-origin` (un lien d'invitation n'est jamais transmis à un autre site), `nosniff`.
 
 ## Invitations
 
@@ -104,3 +115,6 @@ tests/              unit/, integration/
 Les services lèvent des `AppError` typées (`src/server/errors.ts`) avec un message en français.
 `runAction` les convertit en résultat `{ ok: false, message, fieldErrors }` affiché dans le formulaire ;
 toute autre erreur est journalisée côté serveur et remplacée par un message générique.
+Les formulaires gardent les valeurs saisies en cas d'erreur (`src/components/ui/keep-values.ts`).
+Une adresse invalide ou appartenant à un autre foyer affiche la page « introuvable » (404), sans
+révéler si l'élément existe ailleurs.

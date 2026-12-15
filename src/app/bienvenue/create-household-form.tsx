@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button, Field, FormMessage } from "@/components/ui/form";
 import { createHouseholdAction, type FormState } from "@/modules/households/actions";
+import { submitKeepingValues } from "@/components/ui/keep-values";
 
 export function CreateHouseholdForm() {
   const [state, formAction, pending] = useActionState<FormState, FormData>(createHouseholdAction, null);
@@ -10,7 +11,7 @@ export function CreateHouseholdForm() {
   const timezone =
     typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "Europe/Paris";
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} onSubmit={submitKeepingValues(formAction)} className="flex flex-col gap-4">
       <Field label="Nom du foyer" name="name" placeholder="Famille Martin" required errors={errors?.name} />
       <input type="hidden" name="timezone" value={timezone} />
       <FormMessage state={state} />

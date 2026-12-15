@@ -3,7 +3,7 @@
  * Elles n'ont pas de household_id : une personne peut appartenir à plusieurs foyers.
  * Les noms de colonnes suivent le schéma par défaut de Better Auth 1.7.
  */
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -78,3 +78,13 @@ export const verification = pgTable(
   },
   (t) => [index("verification_identifier_idx").on(t.identifier)],
 );
+
+/**
+ * Compteurs anti-force brute pour la connexion et l'inscription (voir ../auth/rate-limit.ts).
+ * La clé est une empreinte (email ou adresse IP hachés), jamais la valeur en clair.
+ */
+export const authRateLimit = pgTable("auth_rate_limit", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
+});

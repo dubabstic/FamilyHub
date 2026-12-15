@@ -43,6 +43,13 @@
       "when": 1797331991772,
       "tag": "0005_tasks",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797332647117,
+      "tag": "0006_auth_rate_limit",
+      "breakpoints": true
     }
   ]
 }

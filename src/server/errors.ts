@@ -9,7 +9,8 @@ export type AppErrorCode =
   | "NOT_FOUND"
   | "CONFLICT"
   | "VALIDATION"
-  | "INVITATION_INVALID";
+  | "INVITATION_INVALID"
+  | "RATE_LIMITED";
 
 export class AppError extends Error {
   constructor(
