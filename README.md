@@ -12,21 +12,29 @@ entre les deux parents, puis agenda, repas, courses, tâches et informations sur
 - Node.js 22 ou plus récent, et pnpm (`corepack enable` l'active)
 - Docker (pour la base PostgreSQL locale), ou un PostgreSQL 16 déjà installé
 
-## Installation
+## Installation (ordinateur personnel)
+
+1. Installer [Node.js](https://nodejs.org) (version LTS) et [Docker Desktop](https://www.docker.com/products/docker-desktop/), puis **ouvrir Docker Desktop**.
+2. Dans un terminal, dans le dossier du projet :
 
 ```bash
-pnpm install
-cp .env.example .env.local
-# puis remplir BETTER_AUTH_SECRET dans .env.local :
-openssl rand -base64 32
-
-docker compose up -d     # démarre PostgreSQL et crée les rôles et les bases
-pnpm db:migrate          # crée les tables et les règles d'isolation
-pnpm dev                 # http://localhost:3000
+npm install -g pnpm      # une seule fois par ordinateur
+pnpm install             # télécharge les dépendances
+pnpm local:setup         # crée .env.local, démarre la base, crée les tables
+pnpm dev                 # puis ouvrir http://localhost:3000
 ```
 
+Pour arrêter : `Ctrl + C` dans le terminal. Pour relancer plus tard : Docker Desktop ouvert, puis `pnpm dev`.
+
 Sans Docker : exécuter `scripts/db/init.sql` avec un compte administrateur PostgreSQL
-(`psql -U postgres -f scripts/db/init.sql`), puis `pnpm db:migrate`.
+(`psql -U postgres -f scripts/db/init.sql`), copier `.env.example` en `.env.local`, puis `pnpm db:migrate`.
+
+## Mise en ligne (Vercel + Neon), quand ce sera le moment
+
+1. Neon : créer un projet en région Europe (Francfort), exécuter `scripts/db/neon-setup.sql` dans son éditeur SQL.
+2. Vercel : importer le dépôt, et définir `DATABASE_URL` (rôle `familyhub_app`), `DATABASE_URL_ADMIN`
+   (rôle propriétaire fourni par Neon) et `BETTER_AUTH_SECRET`. `BETTER_AUTH_URL` est déduite automatiquement.
+3. Chaque déploiement applique les migrations avant la construction (`vercel-build`). Région : Francfort (`vercel.json`).
 
 ## Commandes utiles
 

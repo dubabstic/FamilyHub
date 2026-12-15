@@ -12,7 +12,9 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "vercel-build": "pnpm db:migrate && next build",
+    "local:setup": "tsx scripts/local-setup.ts"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
