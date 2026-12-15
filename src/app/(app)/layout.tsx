@@ -3,11 +3,12 @@ import { signOutAction } from "@/server/auth/actions";
 import { getHouseholdContext } from "@/server/context";
 
 const NAV = [
-  { href: "/famille", label: "Famille" },
   { href: "/agenda", label: "Agenda" },
   { href: "/repas", label: "Repas" },
   { href: "/courses", label: "Courses" },
+  { href: "/taches", label: "Tâches" },
   { href: "/enfants", label: "Enfants" },
+  { href: "/famille", label: "Famille" },
 ] as const;
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {

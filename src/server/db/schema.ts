@@ -6,3 +6,4 @@ export * from "@/modules/children/schema";
 export * from "@/modules/calendar/schema";
 export * from "@/modules/meals/schema";
 export * from "@/modules/shopping/schema";
+export * from "@/modules/tasks/schema";

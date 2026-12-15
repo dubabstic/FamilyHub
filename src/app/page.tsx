@@ -3,5 +3,5 @@ import { getSessionUser } from "@/server/context";
 
 export default async function Home() {
   const user = await getSessionUser();
-  redirect(user ? "/famille" : "/connexion");
+  redirect(user ? "/agenda" : "/connexion");
 }

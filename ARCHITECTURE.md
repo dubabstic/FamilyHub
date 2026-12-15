@@ -50,8 +50,8 @@ PostgreSQL + RLS   [contrôle 2]  la base refuse toute ligne d'un autre foyer
    invitation.
 7. **Tests** : `tests/integration/isolation.test.ts` crée deux foyers et vérifie ces protections une à une.
 
-Pour tout nouveau module : `household_id` + `pgPolicy` sur chaque table, accès uniquement via `withHousehold`,
-et un test d'isolation.
+Pour tout nouveau module : `household_id` + `householdPolicy(...)` sur chaque table, accès uniquement via
+`withHousehold`, et un test d'isolation. Un test échoue si une table avec `household_id` n'a pas de règle RLS.
 
 ## Permissions
 
@@ -80,13 +80,17 @@ Le propriétaire ne peut pas être retiré, ni se retirer lui-même.
 - **Un seul foyer actif** : si un utilisateur appartient à plusieurs foyers, le plus ancien est utilisé.
 - **Adresse email non vérifiée** (pas de service d'email) : acceptable car une invitation exige aussi le lien secret.
 - Pas de temps réel, de file d'attente ni de notifications : les services centralisent toutes les écritures,
-  ce qui permettra de les brancher plus tard sans refonte.
+  ce qui permettra de les brancher plus tard sans refonte. En attendant, la liste de courses se met à jour
+  toute seule toutes les 10 secondes et au retour sur l'onglet (`AutoRefresh`).
+- Cocher un article est une seule mise à jour atomique : deux parents peuvent agir en même temps sans se gêner.
 
 ## Organisation des dossiers
 
 ```
-src/app/            pages : (auth)/connexion, (auth)/inscription, bienvenue, invitation/[token], (app)/famille
-src/modules/<m>/    schema.ts, validation.ts, repository.ts, service.ts, actions.ts
+src/app/            pages : (auth)/connexion, (auth)/inscription, bienvenue, invitation/[token],
+                    (app)/agenda, repas, courses, taches, enfants, famille
+src/modules/<m>/    households, children, calendar, meals, shopping, tasks
+                    chacun : schema.ts, validation.ts, repository.ts, service.ts, actions.ts, labels.ts
 src/server/         auth/, db/ (client, tenant, rls, schema), context.ts, permissions.ts, errors.ts, env.ts
 src/components/ui/  composants neutres
 src/lib/            dates (âge, fuseaux), jetons, redirections sûres

@@ -49,7 +49,7 @@ export default async function ShoppingListPage({ params }: PageProps<"/courses/[
                 {items.map((i) => (
                   <li key={i.id} className="flex items-center justify-between gap-3">
                     {canWrite ? <ItemCheckbox id={i.id} checked={false} label={label(i)} /> : <span>{label(i)}</span>}
-                    {canWrite ? <ActionButton action={deleteItemAction} id={i.id} label="✕" /> : null}
+                    {canWrite ? <ActionButton action={deleteItemAction} id={i.id} label="Supprimer" /> : null}
                   </li>
                 ))}
               </ul>

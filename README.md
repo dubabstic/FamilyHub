@@ -3,8 +3,8 @@
 Application d'organisation familiale pour les parents d'enfants de 0 à 6 ans : un foyer partagé
 entre les deux parents, puis agenda, repas, courses, tâches et informations sur les enfants.
 
-> État : **Phase 2 (fondations)** terminée — comptes, foyers, invitation du second parent, rôles,
-> isolation entre foyers. Les modules métier arrivent en Phase 3 (voir [ROADMAP.md](ROADMAP.md)).
+> État : **Phase 3** terminée — foyer partagé, agenda, repas, courses, tâches et suivi des enfants.
+> Prochaine étape : Phase 4, vérification (voir [ROADMAP.md](ROADMAP.md)).
 > L'interface est volontairement neutre : la direction artistique viendra plus tard.
 
 ## Prérequis

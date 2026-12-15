@@ -150,3 +150,25 @@ describe("niveau 3 : clés étrangères « même foyer »", () => {
     ).rejects.toThrow(/household_invitation_invited_by_fk/);
   });
 });
+
+describe("filet de sécurité pour les futurs modules", () => {
+  it("toute table qui a une colonne household_id a RLS activée et une règle pour le rôle applicatif", async () => {
+    const { rows } = await adminPool.query<{ table: string; rls: boolean; policies: number }>(`
+      select c.relname as table, c.relrowsecurity as rls,
+             (select count(*)::int from pg_policies p
+               where p.tablename = c.relname and 'familyhub_app' = any(p.roles)) as policies
+      from pg_class c
+      join pg_namespace n on n.oid = c.relnamespace and n.nspname = 'public'
+      join pg_attribute a on a.attrelid = c.oid and a.attname = 'household_id' and not a.attisdropped
+      where c.relkind = 'r'
+      order by 1`);
+    expect(rows.length).toBeGreaterThanOrEqual(15);
+    for (const row of rows) {
+      expect({ table: row.table, rls: row.rls, hasPolicy: row.policies > 0 }).toEqual({
+        table: row.table,
+        rls: true,
+        hasPolicy: true,
+      });
+    }
+  });
+});

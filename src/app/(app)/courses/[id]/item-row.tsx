@@ -1,12 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useOptimistic } from "react";
 import { FormMessage } from "@/components/ui/form";
 import { toggleItemAction } from "@/modules/shopping/actions";
 
-/** Case à cocher d'un article : un clic coche ou décoche immédiatement. */
+/** Case à cocher d'un article : un clic coche ou décoche immédiatement (affichage optimiste). */
 export function ItemCheckbox({ id, checked, label }: { id: string; checked: boolean; label: string }) {
-  const [state, formAction, pending] = useActionState(toggleItemAction, null);
+  const [shown, setShown] = useOptimistic(checked);
+  const [state, formAction] = useActionState(async (prev: Awaited<ReturnType<typeof toggleItemAction>>, formData: FormData) => {
+    setShown(!checked);
+    return toggleItemAction(prev, formData);
+  }, null);
   return (
     <form action={formAction} className="flex flex-col">
       <input type="hidden" name="id" value={`${id}:${checked ? 0 : 1}`} />
@@ -14,11 +18,10 @@ export function ItemCheckbox({ id, checked, label }: { id: string; checked: bool
         <input
           type="checkbox"
           className="h-5 w-5"
-          checked={checked}
-          disabled={pending}
+          checked={shown}
           onChange={(event) => event.currentTarget.form?.requestSubmit()}
         />
-        <span className={checked ? "text-neutral-500 line-through" : ""}>{label}</span>
+        <span className={shown ? "text-neutral-500 line-through" : ""}>{label}</span>
       </label>
       <FormMessage state={state} />
     </form>
