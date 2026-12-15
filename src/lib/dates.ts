@@ -34,3 +34,34 @@ export function todayIn(timezone: string, now: Date = new Date()): string {
 export function formatDay(day: string): string {
   return format(parseISO(day), "d MMMM yyyy", { locale: fr });
 }
+
+/** Convertit un jour (AAAA-MM-JJ) et une heure (HH:MM) exprimés dans le fuseau du foyer en instant UTC. */
+export function zonedToUtc(day: string, time: string | null, timezone: string): Date {
+  const [y, m, d] = day.split("-").map(Number) as [number, number, number];
+  const [h, mi] = time ? (time.split(":").map(Number) as [number, number]) : [0, 0];
+  return new Date(new TZDate(y, m - 1, d, h, mi, 0, timezone).getTime());
+}
+
+/** Jour (AAAA-MM-JJ) et heure (HH:MM) d'un instant, dans le fuseau du foyer. */
+export function utcToZoned(date: Date, timezone: string): { day: string; time: string } {
+  const zoned = new TZDate(date, timezone);
+  return { day: format(zoned, "yyyy-MM-dd"), time: format(zoned, "HH:mm") };
+}
+
+/** Ajoute des jours à une date AAAA-MM-JJ. */
+export function addDaysTo(day: string, days: number): string {
+  const [y, m, d] = day.split("-").map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/** Libellé d'un jour, ex. « samedi 20 décembre ». */
+export function formatWeekday(day: string): string {
+  return format(parseISO(day), "EEEE d MMMM", { locale: fr });
+}
+
+/** Lundi de la semaine contenant ce jour (AAAA-MM-JJ). */
+export function mondayOf(day: string): string {
+  const [y, m, d] = day.split("-").map(Number) as [number, number, number];
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = dimanche
+  return addDaysTo(day, weekday === 0 ? -6 : 1 - weekday);
+}

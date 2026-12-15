@@ -4,6 +4,7 @@ import { getHouseholdContext } from "@/server/context";
 
 const NAV = [
   { href: "/famille", label: "Famille" },
+  { href: "/agenda", label: "Agenda" },
   { href: "/enfants", label: "Enfants" },
 ] as const;
 

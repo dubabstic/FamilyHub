@@ -3,3 +3,4 @@ export * from "@/server/auth/schema";
 export * from "@/server/db/rls";
 export * from "@/modules/households/schema";
 export * from "@/modules/children/schema";
+export * from "@/modules/calendar/schema";
