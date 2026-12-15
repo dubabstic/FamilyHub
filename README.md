@@ -14,20 +14,21 @@ entre les deux parents, puis agenda, repas, courses, tâches et informations sur
 
 ## Installation (ordinateur personnel)
 
-1. Installer [Node.js](https://nodejs.org) (version LTS) et [Docker Desktop](https://www.docker.com/products/docker-desktop/), puis **ouvrir Docker Desktop**.
+1. Installer [Node.js](https://nodejs.org) (version LTS) et une base PostgreSQL, au choix :
+   - **Mac, le plus simple** : [Postgres.app](https://postgresapp.com), l'ouvrir et cliquer sur « Initialize » ;
+   - ou [Docker Desktop](https://www.docker.com/products/docker-desktop/), ouvert.
 2. Dans un terminal, dans le dossier du projet :
 
 ```bash
 npm install -g pnpm      # une seule fois par ordinateur
 pnpm install             # télécharge les dépendances
-pnpm local:setup         # crée .env.local, démarre la base, crée les tables
+pnpm local:setup         # crée .env.local, prépare la base, crée les tables
 pnpm dev                 # puis ouvrir http://localhost:3000
 ```
 
-Pour arrêter : `Ctrl + C` dans le terminal. Pour relancer plus tard : Docker Desktop ouvert, puis `pnpm dev`.
-
-Sans Docker : exécuter `scripts/db/init.sql` avec un compte administrateur PostgreSQL
-(`psql -U postgres -f scripts/db/init.sql`), copier `.env.example` en `.env.local`, puis `pnpm db:migrate`.
+`pnpm local:setup` utilise Docker s'il est ouvert, sinon Postgres.app (ou un `psql` local). Il peut être
+relancé sans risque. Pour arrêter : `Ctrl + C` dans le terminal. Pour relancer plus tard : la base ouverte
+(Postgres.app ou Docker), puis `pnpm dev`.
 
 ## Mise en ligne (Vercel + Neon), quand ce sera le moment
 

@@ -1,7 +1,7 @@
 /**
  * Prépare FamilyHub sur un ordinateur, en une commande : pnpm local:setup
  *   1. crée .env.local (avec un secret aléatoire) s'il n'existe pas ;
- *   2. démarre PostgreSQL avec Docker et attend qu'il soit prêt ;
+ *   2. prépare PostgreSQL : avec Docker s'il est ouvert, sinon avec Postgres.app ;
  *   3. applique les migrations.
  * Sans danger si on le relance : rien n'est écrasé.
  */
@@ -26,14 +26,37 @@ if (existsSync(".env.local")) {
   console.log("  créé, avec un secret généré automatiquement.");
 }
 
-step("Démarrage de la base PostgreSQL (Docker)");
-try {
+step("Démarrage de la base PostgreSQL");
+const POSTGRES_APP_PSQL = "/Applications/Postgres.app/Contents/Versions/latest/bin/psql";
+
+function works(command: string): boolean {
+  try {
+    execSync(command, { stdio: "ignore", timeout: 15_000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+if (works("docker info")) {
+  console.log("  Docker détecté.");
   execSync("docker compose up -d --wait", { stdio: "inherit" });
-} catch {
-  console.error(
-    "\n✖ Docker ne répond pas. Vérifiez que Docker Desktop est installé ET ouvert, puis relancez : pnpm local:setup",
-  );
-  process.exit(1);
+} else {
+  const psql = existsSync(POSTGRES_APP_PSQL) ? `"${POSTGRES_APP_PSQL}"` : "psql";
+  if (!works(`${psql} -d postgres -c "select 1"`)) {
+    console.error(
+      [
+        "",
+        "✖ Aucune base PostgreSQL trouvée.",
+        "  Solution la plus simple sur Mac : installer Postgres.app (https://postgresapp.com),",
+        "  l'ouvrir, cliquer sur « Initialize » (ou « Start »), puis relancer : pnpm local:setup",
+        "  (Si Postgres.app demande d'autoriser le Terminal, cliquez sur OK.)",
+      ].join("\n"),
+    );
+    process.exit(1);
+  }
+  console.log("  PostgreSQL détecté (Postgres.app ou installation locale).");
+  execSync(`${psql} -d postgres -v ON_ERROR_STOP=1 -q -f scripts/db/init.sql`, { stdio: "inherit" });
 }
 
 step("Création des tables");
