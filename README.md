@@ -3,14 +3,14 @@
 Application d'organisation familiale pour les parents d'enfants de 0 à 6 ans : un foyer partagé
 entre les deux parents, puis agenda, repas, courses, tâches et informations sur les enfants.
 
-> État : **Phase 3** terminée — foyer partagé, agenda, repas, courses, tâches et suivi des enfants.
-> Prochaine étape : Phase 4, vérification (voir [ROADMAP.md](ROADMAP.md)).
+> État : **Phase 4** terminée — V1 fonctionnelle et vérifiée : foyer partagé, agenda, repas, courses,
+> tâches et suivi des enfants (voir [ROADMAP.md](ROADMAP.md)).
 > L'interface est volontairement neutre : la direction artistique viendra plus tard.
 
 ## Prérequis
 
 - Node.js 22 ou plus récent, et pnpm (`corepack enable` l'active)
-- Docker (pour la base PostgreSQL locale), ou un PostgreSQL 16 déjà installé
+- Une base PostgreSQL 16 : Postgres.app (Mac), Docker, ou un PostgreSQL déjà installé
 
 ## Installation (ordinateur personnel)
 
@@ -29,6 +29,19 @@ pnpm dev                 # puis ouvrir http://localhost:3000
 `pnpm local:setup` utilise Docker s'il est ouvert, sinon Postgres.app (ou un `psql` local). Il peut être
 relancé sans risque. Pour arrêter : `Ctrl + C` dans le terminal. Pour relancer plus tard : la base ouverte
 (Postgres.app ou Docker), puis `pnpm dev`.
+
+### Récupérer une nouvelle version
+
+Après avoir téléchargé une version plus récente du projet : `pnpm install` puis `pnpm db:migrate`
+(ou simplement `pnpm local:setup`, qui ne touche pas aux données existantes), puis `pnpm dev`.
+
+### En cas de souci
+
+| Message | Solution |
+| --- | --- |
+| `EADDRINUSE … 3000` | L'application tourne déjà dans un autre terminal : la fermer, ou ouvrir http://localhost:3000 |
+| `ECONNREFUSED … 5432` | La base n'est pas lancée : ouvrir Postgres.app (ou Docker) |
+| « Trop de tentatives » à la connexion | Protection anti-piratage : patienter 15 minutes |
 
 ## Mise en ligne (Vercel + Neon), quand ce sera le moment
 

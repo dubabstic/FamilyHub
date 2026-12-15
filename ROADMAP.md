@@ -26,10 +26,21 @@ Architecture, modèle de données, dépendances et risques validés.
 - [x] Table `task_series` prête pour les tâches récurrentes
 - [x] 60 tests automatiques, dont l'isolation entre foyers pour chaque module, + parcours complet dans un navigateur
 
-## Phase 4 — Vérification
+## Phase 4 — Vérification ✅ (15/12/2026, branche `claude/phase-4`)
 
-Tests de parcours complets (Playwright), revue des permissions et de l'isolation, gestion d'erreurs,
-documentation d'installation et de mise en ligne.
+- Revue des permissions : chaque fonction de service vérifie le droit requis ; un test passe en revue
+  toutes les écritures avec un rôle en lecture seule, et toutes les actions réservées au propriétaire avec un parent.
+- Isolation entre foyers : relecture de chaque requête (filtre `household_id` + RLS) ; parcours navigateur
+  où une autre famille tente d'ouvrir une fiche par son adresse, et où un membre retiré perd l'accès.
+- Corrections :
+  - **limite anti-force brute** à la connexion (10 essais / 15 min par email, 30 par adresse IP)
+    et à l'inscription (10 / heure par IP) : le limiteur de Better Auth ne s'applique pas aux Server Actions ;
+  - les formulaires **gardent ce qui a été tapé** après une erreur (React les vidait) ;
+  - **en-têtes de sécurité** (pas d'affichage dans un cadre, pas de fuite d'adresse vers d'autres sites) ;
+  - la liste des membres et des invitations vérifie aussi les droits côté serveur.
+- Gestion d'erreurs vérifiée : pages introuvables (404) pour toute adresse invalide, paramètres de date absurdes,
+  formulaires invalides, invitation ouverte avec un autre compte ou déjà utilisée, déconnexion.
+- 65 tests automatiques ; parcours navigateur Phase 3 (16 étapes) et Phase 4 (25 vérifications) réussis.
 
 ## Plus tard (hors V1)
 

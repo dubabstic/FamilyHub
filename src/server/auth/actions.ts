@@ -7,6 +7,7 @@ import { safeInternalPath } from "@/lib/safe-redirect";
 import { type ActionResult, runAction } from "@/server/action";
 import { AppError } from "@/server/errors";
 import { auth } from "./auth";
+import { clientIp, consumeAttempt, RULES } from "./rate-limit";
 import { signInSchema, signUpSchema } from "./validation";
 
 const AUTH_MESSAGES: Record<string, string> = {
@@ -41,8 +42,10 @@ export async function signUpAction(_prev: AuthFormState, formData: FormData): Pr
       email: formData.get("email"),
       password: formData.get("password"),
     });
+    const h = await headers();
+    await consumeAttempt(RULES.signUpPerIp, clientIp(h));
     await auth()
-      .api.signUpEmail({ body, headers: await headers() })
+      .api.signUpEmail({ body, headers: h })
       .catch(toAppError);
     return undefined;
   });
@@ -56,8 +59,11 @@ export async function signInAction(_prev: AuthFormState, formData: FormData): Pr
       email: formData.get("email"),
       password: formData.get("password"),
     });
+    const h = await headers();
+    await consumeAttempt(RULES.signInPerIp, clientIp(h));
+    await consumeAttempt(RULES.signInPerEmail, body.email);
     await auth()
-      .api.signInEmail({ body, headers: await headers() })
+      .api.signInEmail({ body, headers: h })
       .catch(toAppError);
     return undefined;
   });

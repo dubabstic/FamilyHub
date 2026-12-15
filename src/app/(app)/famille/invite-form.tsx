@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Button, Field, FormMessage, SecondaryButton } from "@/components/ui/form";
 import { createInvitationAction, type FormState } from "@/modules/households/actions";
+import { submitKeepingValues } from "@/components/ui/keep-values";
 
 type InviteState = FormState<{ link: string; email: string }>;
 
@@ -13,7 +14,7 @@ export function InviteForm() {
 
   return (
     <div className="flex flex-col gap-3">
-      <form action={formAction} className="flex flex-col gap-3">
+      <form action={formAction} onSubmit={submitKeepingValues(formAction)} className="flex flex-col gap-3">
         <Field label="Email de l'autre parent" name="email" type="email" required errors={errors?.email} />
         <FormMessage state={state} />
         <Button type="submit" disabled={pending}>

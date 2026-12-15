@@ -49,6 +49,7 @@ export async function renameHousehold(ctx: HouseholdContext, input: { name: stri
 /* ---------- Membres ---------- */
 
 export async function listMembers(ctx: HouseholdContext) {
+  assertCan(ctx.role, "content.read");
   return withHousehold(ctx, (tx) => repo.listMembers(tx, ctx.householdId));
 }
 
@@ -93,6 +94,8 @@ export async function createInvitation(ctx: HouseholdContext, input: CreateInvit
 }
 
 export async function listOpenInvitations(ctx: HouseholdContext) {
+  // Les liens d'invitation ne concernent que le propriétaire (seul à pouvoir inviter).
+  assertCan(ctx.role, "members.invite");
   return withHousehold(ctx, (tx) => repo.listOpenInvitations(tx, ctx.householdId));
 }
 

@@ -3,11 +3,12 @@
 import { useActionState } from "react";
 import { Field, FormMessage, SecondaryButton } from "@/components/ui/form";
 import { generateFromMealsAction } from "@/modules/shopping/actions";
+import { submitKeepingValues } from "@/components/ui/keep-values";
 
 export function GenerateFromMealsForm({ listId, fromDay, toDay }: { listId: string; fromDay: string; toDay: string }) {
   const [state, formAction, pending] = useActionState(generateFromMealsAction, null);
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form action={formAction} onSubmit={submitKeepingValues(formAction)} className="flex flex-col gap-3">
       <input type="hidden" name="listId" value={listId} />
       <div className="grid grid-cols-2 gap-3">
         <Field label="Du" name="fromDay" type="date" required defaultValue={fromDay} />

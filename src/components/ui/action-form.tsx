@@ -3,6 +3,7 @@
 import { type ReactNode, useActionState, useEffect, useRef } from "react";
 import type { ActionResult } from "@/server/action";
 import { Button } from "./form";
+import { submitKeepingValues } from "@/components/ui/keep-values";
 
 
 /**
@@ -36,7 +37,7 @@ export function ActionForm<T>({
   const fieldErrors = state && !state.ok ? Object.entries(state.fieldErrors ?? {}) : [];
 
   return (
-    <form ref={formRef} action={formAction} className={className}>
+    <form ref={formRef} action={formAction} onSubmit={submitKeepingValues(formAction)} className={className}>
       {children}
       {state && !state.ok ? (
         <div role="alert" className="text-sm text-red-700">

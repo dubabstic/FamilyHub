@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Button, Field, FormMessage } from "@/components/ui/form";
 import { type AuthFormState, signInAction, signUpAction } from "@/server/auth/actions";
+import { submitKeepingValues } from "@/components/ui/keep-values";
 
 export function AuthForm({ mode, next }: { mode: "signin" | "signup"; next?: string }) {
   const [state, formAction, pending] = useActionState<AuthFormState, FormData>(
@@ -14,7 +15,7 @@ export function AuthForm({ mode, next }: { mode: "signin" | "signup"; next?: str
   const query = next ? `?next=${encodeURIComponent(next)}` : "";
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} onSubmit={submitKeepingValues(formAction)} className="flex flex-col gap-4">
       {next ? <input type="hidden" name="next" value={next} /> : null}
       {mode === "signup" ? (
         <Field label="Prénom" name="name" autoComplete="given-name" required errors={errors?.name} />
