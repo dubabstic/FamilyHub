@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { cn } from "@/lib/cn";
+import { PillGroup, PillLink } from "./sliding-pill";
 
 /** Onglets internes en pilule ; chaque onglet est un lien (l'état vit dans l'adresse). */
 export function SegmentedTabs({
@@ -13,26 +12,23 @@ export function SegmentedTabs({
 }) {
   return (
     <nav aria-label={label} className="flex rounded-full bg-muted p-1">
-      {tabs.map((tab) => {
-        const isActive = tab.key === active;
-        return (
-          <Link
+      <PillGroup id={`onglets-${label}`} active={active}>
+        {tabs.map((tab) => (
+          <PillLink
             key={tab.key}
+            value={tab.key}
             href={tab.href}
             scroll={false}
-            aria-current={isActive ? "page" : undefined}
-            className={cn(
-              "flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-meta font-semibold transition-colors",
-              isActive ? "bg-accent text-on-accent shadow-accent" : "text-ink-soft hover:text-ink",
-            )}
+            pillClassName="rounded-full bg-accent shadow-accent"
+            className="flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-meta font-semibold text-ink-soft transition-colors not-data-active:hover:text-ink data-active:text-on-accent"
           >
             {tab.label}
             {tab.count !== undefined ? (
-              <span className={cn("text-badge", isActive ? "text-on-accent/80" : "text-ink-faint")}>{tab.count}</span>
+              <span className="text-badge text-ink-faint group-data-active:text-on-accent/80">{tab.count}</span>
             ) : null}
-          </Link>
-        );
-      })}
+          </PillLink>
+        ))}
+      </PillGroup>
     </nav>
   );
 }

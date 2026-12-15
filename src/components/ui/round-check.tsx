@@ -1,10 +1,12 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { motion, useIsPresent } from "motion/react";
 import { useActionState, useOptimistic, useTransition } from "react";
 import { cn } from "@/lib/cn";
 import type { ActionResult } from "@/server/action";
 import { FormMessage } from "./form";
+import { TICK } from "./motion-tokens";
 
 /**
  * Case à cocher ronde (22 px) branchée sur une Server Action.
@@ -22,9 +24,12 @@ export function RoundCheck<T>({
   checked: boolean;
   label: string;
 }) {
-  const [shown, setShown] = useOptimistic(checked);
+  const [optimistic, setOptimistic] = useOptimistic(checked);
   const [, startTransition] = useTransition();
   const [state, formAction] = useActionState<ActionResult<T> | null, FormData>(action, null);
+  // Une tâche cochée quitte la liste en fondu : sa case reste verte jusqu'au bout.
+  const isPresent = useIsPresent();
+  const shown = !isPresent && state?.ok ? !checked : optimistic;
   return (
     <form
       action={formAction}
@@ -32,7 +37,7 @@ export function RoundCheck<T>({
         event.preventDefault();
         const data = new FormData(event.currentTarget);
         startTransition(() => {
-          setShown(!checked);
+          setOptimistic(!checked);
           formAction(data);
         });
       }}
@@ -46,14 +51,17 @@ export function RoundCheck<T>({
         aria-label={label}
         className="flex h-11 w-11 items-center justify-center rounded-full"
       >
-        <span
+        <motion.span
+          initial={false}
+          animate={{ scale: shown ? [0.85, 1.05, 1] : 1 }}
+          transition={TICK}
           className={cn(
             "flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 transition-colors",
             shown ? "border-health bg-health text-on-accent" : "border-ink-faint/60 bg-surface",
           )}
         >
           {shown ? <Check size={14} strokeWidth={3} aria-hidden /> : null}
-        </span>
+        </motion.span>
       </button>
       <FormMessage state={state} />
     </form>

@@ -50,6 +50,20 @@
       "when": 1797332647117,
       "tag": "0006_auth_rate_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797338906841,
+      "tag": "0007_childcare",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797338997833,
+      "tag": "0008_foods",
+      "breakpoints": true
     }
   ]
 }

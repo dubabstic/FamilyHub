@@ -12,10 +12,12 @@ import {
   Utensils,
   X,
 } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { cn } from "@/lib/cn";
+import { Pill, PillGroup, PillLink } from "./sliding-pill";
 
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
@@ -35,6 +37,16 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Icône de la barre du bas, avec la pastille qui glisse derrière la rubrique active. */
+function NavIcon({ value, icon: Icon }: { value: string; icon: LucideIcon }) {
+  return (
+    <span className="relative isolate flex h-7 w-12 items-center justify-center">
+      <Pill value={value} className="inset-0 rounded-full bg-accent-soft" />
+      <Icon size={22} strokeWidth={1.9} className="group-data-active:stroke-[2.4]" aria-hidden />
+    </span>
+  );
+}
+
 /** Barre fixe en bas de l'écran (mobile) : 4 rubriques + « Plus » (Tâches, Enfants, Famille). */
 export function BottomNav({ footer }: { footer: ReactNode }) {
   const pathname = usePathname();
@@ -43,6 +55,7 @@ export function BottomNav({ footer }: { footer: ReactNode }) {
   const open = openOn === pathname;
   const setOpen = (value: boolean) => setOpenOn(value ? pathname : null);
   const moreActive = MORE.some((item) => isActive(pathname, item.href));
+  const activeItem = MAIN.find((item) => isActive(pathname, item.href))?.href ?? (moreActive ? "plus" : "");
 
   return (
     <div className="lg:hidden">
@@ -75,46 +88,44 @@ export function BottomNav({ footer }: { footer: ReactNode }) {
           </div>
         </>
       ) : null}
-      <nav
+      {/* layoutRoot : barre fixe, la pastille ne doit pas tenir compte du défilement de la page. */}
+      <motion.nav
+        layoutRoot
         aria-label="Navigation principale"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="mx-auto grid h-16 max-w-lg grid-cols-5">
-          {MAIN.map((item) => {
-            const active = isActive(pathname, item.href);
-            return (
+          <PillGroup id="barre-du-bas" active={activeItem}>
+            {MAIN.map((item) => (
               <li key={item.href}>
-                <Link
+                <PillLink
+                  value={item.href}
                   href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex h-full flex-col items-center justify-center gap-1 text-badge font-medium",
-                    active ? "text-accent" : "text-ink-faint hover:text-ink-soft",
-                  )}
+                  className="flex h-full flex-col items-center justify-center gap-1 text-badge font-medium text-ink-faint transition-colors not-data-active:hover:text-ink-soft data-active:text-accent"
                 >
-                  <item.icon size={22} strokeWidth={active ? 2.4 : 1.9} aria-hidden />
+                  <NavIcon value={item.href} icon={item.icon} />
                   {item.label}
-                </Link>
+                </PillLink>
               </li>
-            );
-          })}
-          <li>
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls="menu-plus"
-              onClick={() => setOpen(!open)}
-              className={cn(
-                "flex h-full w-full flex-col items-center justify-center gap-1 text-badge font-medium",
-                open || moreActive ? "text-accent" : "text-ink-faint hover:text-ink-soft",
-              )}
-            >
-              {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
-              Plus
-            </button>
-          </li>
+            ))}
+            <li>
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls="menu-plus"
+                onClick={() => setOpen(!open)}
+                className={cn(
+                  "flex h-full w-full flex-col items-center justify-center gap-1 text-badge font-medium",
+                  open || moreActive ? "text-accent" : "text-ink-faint hover:text-ink-soft",
+                )}
+              >
+                <NavIcon value="plus" icon={open ? X : Menu} />
+                Plus
+              </button>
+            </li>
+          </PillGroup>
         </ul>
-      </nav>
+      </motion.nav>
     </div>
   );
 }

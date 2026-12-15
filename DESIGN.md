@@ -36,17 +36,34 @@ Cartes `rounded-2xl` + bordure `line` + `shadow-card` ; badges d'icône 40×40 `
 | --- | --- | --- |
 | `FamilyBar` | `family-bar.tsx` | Avatars du foyer (parents + enfants) ; filtre l'agenda, second appui = toute la famille |
 | `WeekStrip` | `week-strip.tsx` | 7 pilules Lun → Dim, jour actif corail, point sous les jours occupés |
+| `MonthGrid` | `month-grid.tsx` | Mois entier : points de couleur sur téléphone, titres dès 640 px ; un appui choisit le jour |
+| `ChildcareCard` | `childcare-card.tsx` | Trajets de crèche du jour en toutes lettres (agenda, accueil) |
 | `EventCard`, `IconBadge` | `event-card.tsx` | Carte agenda/activité : badge pastel, titre, horaire, lieu, responsables |
 | `ProgressRing`, `ProgressBar` | `progress.tsx` | Indicateurs doux (courses) |
 | `SegmentedTabs` | `segmented-tabs.tsx` | Onglets en pilule (repas, tâches, fiche enfant) ; l'onglet vit dans l'adresse |
 | `BottomNav`, `SidebarNav` | `app-nav.tsx` | Mobile : Accueil, Agenda, Repas, Courses, Plus (Tâches, Enfants, Famille). Ordinateur ≥ 1024 px : menu latéral 240 px |
 | `Avatar` | `avatar.tsx` | Initiales + couleur stable par personne |
 | `RoundCheck` | `round-check.tsx` | Case ronde 22 px, verte une fois cochée, mise à jour immédiate |
-| `Disclosure` | `form.tsx` | Formulaires d'ajout repliés par défaut (écrans épurés) |
+| `Disclosure` | `form.tsx` | Formulaires secondaires repliés par défaut (écrans épurés) |
+| `SheetButton` | `sheet.tsx` | Création d'un événement, d'une tâche ou d'un article : tiroir du bas sur téléphone, fenêtre centrée dès 640 px |
+| `PressLink`, `PressButton` | `press.tsx` | Lien ou bouton qui s'enfonce légèrement à l'appui |
+| `PillGroup`, `PillLink`, `PillButton`, `Pill` | `sliding-pill.tsx` | Pastille active qui glisse (onglets, jours, barre du bas) |
+| `AnimatedList` | `animated-list.tsx` | Liste qui apparaît en fondu et se réorganise sans saut |
 | Illustrations, logo | `illustrations.tsx` | SVG « flat » aux couleurs du thème (accueil, listes vides, connexion) |
 
 Catégories → icône + couleur : `category-style.ts` (ex. médical = santé verte, activité = enfants violet).
-Icônes : Lucide (`lucide-react`), seule dépendance ajoutée pour le design.
+Icônes : Lucide (`lucide-react`). Animations : Motion (`motion/react`).
+
+## Animations
+
+Interface vivante et tactile, sans ralentir l'usage. Réglages dans `motion-tokens.ts`.
+
+- Sobre : pas d'animation décorative, pas de rebond marqué, pas d'effet de défilement.
+- Durées : appui et case cochée 120 à 160 ms ; onglets, cartes et filtres 180 à 240 ms ; tiroirs 240 à 300 ms.
+- Courbes : ressort `stiffness: 380, damping: 32` pour les éléments interactifs ; `[0.22, 1, 0.36, 1]` pour les apparitions.
+- Seuls `transform` et `opacity` sont animés par Motion.
+- `MotionProvider` (mise en page racine) coupe les mouvements si l'appareil demande de « réduire les animations ».
+- Rien ne s'anime au premier affichage d'une page.
 
 ## Écarts volontaires avec le brief
 

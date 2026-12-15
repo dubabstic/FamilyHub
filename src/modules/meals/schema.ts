@@ -1,5 +1,6 @@
 /**
- * Repas : recettes (avec ingrédients et favoris) et planning des repas par jour.
+ * Repas : recettes (avec ingrédients et favoris), planning des repas par jour,
+ * et aliments à mélanger (légumes, féculents, protéines) pour composer un repas.
  */
 import { sql } from "drizzle-orm";
 import {
@@ -15,6 +16,7 @@ import {
   primaryKey,
   text,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { child } from "@/modules/children/schema";
@@ -121,5 +123,54 @@ export const mealPlanEntryChild = pgTable(
       foreignColumns: [child.householdId, child.id],
     }).onDelete("cascade"),
     householdPolicy("meal_plan_entry_child", t.householdId),
+  ],
+);
+
+export const foodGroup = pgEnum("food_group", ["vegetable", "starch", "protein", "fruit"]);
+
+/** Aliments proposés pour composer un repas. Un aliment masqué reste dans les repas déjà prévus. */
+export const food = pgTable(
+  "food",
+  {
+    id: idColumn(),
+    householdId: uuid("household_id")
+      .notNull()
+      .references(() => household.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    group: foodGroup("food_group").notNull(),
+    /** Rayon des courses (voir src/modules/shopping/categories.ts). */
+    category: text("category").notNull().default("autre"),
+    isHidden: boolean("is_hidden").notNull().default(false),
+    ...timestamps,
+  },
+  (t) => [
+    unique("food_household_id_id_key").on(t.householdId, t.id),
+    uniqueIndex("food_household_name_key").on(t.householdId, sql`lower(${t.name})`),
+    householdPolicy("food", t.householdId),
+  ],
+);
+
+export const mealPlanEntryFood = pgTable(
+  "meal_plan_entry_food",
+  {
+    householdId: uuid("household_id")
+      .notNull()
+      .references(() => household.id, { onDelete: "cascade" }),
+    entryId: uuid("entry_id").notNull(),
+    foodId: uuid("food_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.entryId, t.foodId] }),
+    foreignKey({
+      name: "meal_plan_entry_food_entry_fk",
+      columns: [t.householdId, t.entryId],
+      foreignColumns: [mealPlanEntry.householdId, mealPlanEntry.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "meal_plan_entry_food_food_fk",
+      columns: [t.householdId, t.foodId],
+      foreignColumns: [food.householdId, food.id],
+    }).onDelete("cascade"),
+    householdPolicy("meal_plan_entry_food", t.householdId),
   ],
 );

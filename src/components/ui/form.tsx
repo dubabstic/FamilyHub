@@ -2,9 +2,11 @@
  * Composants de base de FamilyHub (formulaires, boutons, cartes, titres).
  * Couleurs, rayons et ombres viennent uniquement des jetons de app/globals.css.
  */
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { PressButton, PressLink } from "./press";
 
 const labelText = "text-meta font-medium text-ink-soft";
 const controlClass =
@@ -59,13 +61,21 @@ export function Select({
   return (
     <label className="flex min-w-0 flex-col gap-1.5">
       <span className={labelText}>{label}</span>
-      <select name={name} className={controlClass} {...props}>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      {/* Flèche dessinée par l'app : celle du navigateur est collée au bord. */}
+      <span className="relative">
+        <select name={name} className={cn(controlClass, "appearance-none truncate pr-10")} {...props}>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          size={18}
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-ink-soft"
+        />
+      </span>
     </label>
   );
 }
@@ -126,20 +136,20 @@ export const buttonStyles = {
   danger: "inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-meta font-medium text-danger hover:bg-accent-soft disabled:opacity-50",
 } as const;
 
-export function Button({ className, ...props }: ComponentProps<"button">) {
-  return <button className={cn(buttonStyles.primary, className)} {...props} />;
+export function Button({ className, ...props }: ComponentProps<typeof PressButton>) {
+  return <PressButton className={cn(buttonStyles.primary, className)} {...props} />;
 }
 
-export function SecondaryButton({ className, ...props }: ComponentProps<"button">) {
-  return <button className={cn(buttonStyles.outline, className)} {...props} />;
+export function SecondaryButton({ className, ...props }: ComponentProps<typeof PressButton>) {
+  return <PressButton className={cn(buttonStyles.outline, className)} {...props} />;
 }
 
 export function ButtonLink({
   variant = "primary",
   className,
   ...props
-}: { variant?: keyof typeof buttonStyles } & ComponentProps<typeof Link>) {
-  return <Link className={cn(buttonStyles[variant], className)} {...props} />;
+}: { variant?: keyof typeof buttonStyles } & ComponentProps<typeof PressLink>) {
+  return <PressLink className={cn(buttonStyles[variant], className)} {...props} />;
 }
 
 export function FormMessage({ state }: { state: { ok: boolean; message?: string } | null }) {

@@ -78,7 +78,7 @@ export async function clearChecked(ctx: HouseholdContext, listId: string) {
 const normalize = (text: string | null) => (text ?? "").trim().toLowerCase();
 
 /**
- * Ajoute à la liste les ingrédients des repas planifiés sur la période.
+ * Ajoute à la liste les ingrédients des repas planifiés sur la période (recettes et repas composés).
  * Les ingrédients identiques (même nom, même unité) sont additionnés.
  * Un article déjà présent et non coché dans la liste n'est pas ajouté une seconde fois.
  */
@@ -99,8 +99,16 @@ export async function generateFromMealPlan(
       (ingredient) => recipeIds.filter((r) => r === ingredient.recipeId).map(() => ingredient),
     );
 
+    // Repas composés : un aliment par article, sans quantité.
+    const foods = (await mealsRepo.listMealFoods(tx, ctx.householdId, fromDay, toDay)).map((food) => ({
+      name: food.name.replace(/ bien cuit$/i, ""), // « bien cuit » concerne la cuisson, pas les courses
+      quantity: null,
+      unit: null,
+      category: food.category,
+    }));
+
     const merged = new Map<string, repo.ItemValues>();
-    for (const ingredient of ingredients) {
+    for (const ingredient of [...ingredients, ...foods]) {
       const key = `${normalize(ingredient.name)}|${normalize(ingredient.unit)}`;
       const existing = merged.get(key);
       if (existing) {

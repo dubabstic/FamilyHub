@@ -1,3 +1,4 @@
+import type { FoodGroup } from "./foods";
 import type { MealSlot } from "./schema";
 
 export const MEAL_SLOT_LABELS: Record<MealSlot, string> = {
@@ -20,4 +21,13 @@ export const MEAL_FIELD_LABELS = {
   recipeId: "Recette",
   label: "Repas",
   notes: "Notes",
+  foodIds: "Aliments",
+  group: "Famille",
+};
+
+export const FOOD_GROUP_LABELS: Record<FoodGroup, string> = {
+  vegetable: "Légumes",
+  starch: "Féculents",
+  protein: "Protéines",
+  fruit: "Fruits",
 };

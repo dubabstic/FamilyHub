@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { PillGroup, PillLink } from "./sliding-pill";
 
 const SHORT_DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
@@ -29,36 +30,36 @@ export function WeekStrip({
         <ChevronLeft size={18} aria-hidden />
       </Link>
       <ol className="grid flex-1 grid-cols-7 gap-1">
-        {days.map((day, index) => {
-          const active = day === activeDay;
-          return (
+        <PillGroup id="jour-actif" active={activeDay}>
+          {days.map((day, index) => (
             <li key={day}>
-              <Link
+              <PillLink
+                value={day}
+                current="date"
                 href={hrefFor(day)}
                 scroll={false}
-                aria-current={active ? "date" : undefined}
-                className={cn(
-                  "flex flex-col items-center gap-0.5 rounded-2xl py-2 transition-colors",
-                  active ? "bg-accent text-on-accent shadow-accent" : "text-ink hover:bg-surface",
-                )}
+                pillClassName="rounded-2xl bg-accent shadow-accent"
+                className="flex flex-col items-center gap-0.5 rounded-2xl py-2 text-ink transition-colors not-data-active:hover:bg-surface data-active:text-on-accent"
               >
-                <span className={cn("text-badge font-medium", active ? "text-on-accent/90" : "text-ink-soft")}>
+                <span className="text-badge font-medium text-ink-soft group-data-active:text-on-accent/90">
                   {SHORT_DAYS[index]}
                 </span>
-                <span className={cn("text-sm font-semibold", day === today && !active && "text-accent")}>
+                <span
+                  className={cn("text-sm font-semibold", day === today && "text-accent group-data-active:text-on-accent")}
+                >
                   {Number(day.slice(8, 10))}
                 </span>
                 <span
                   aria-hidden
                   className={cn(
                     "h-1 w-1 rounded-full",
-                    marked.includes(day) ? (active ? "bg-on-accent" : "bg-accent") : "bg-transparent",
+                    marked.includes(day) ? "bg-accent group-data-active:bg-on-accent" : "bg-transparent",
                   )}
                 />
-              </Link>
+              </PillLink>
             </li>
-          );
-        })}
+          ))}
+        </PillGroup>
       </ol>
       <Link href={nextHref} scroll={false} aria-label="Semaine suivante" className="shrink-0 rounded-full p-1.5 text-ink-faint hover:bg-muted hover:text-ink">
         <ChevronRight size={18} aria-hidden />

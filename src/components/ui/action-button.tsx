@@ -4,6 +4,7 @@ import { type ReactNode, useActionState } from "react";
 import { cn } from "@/lib/cn";
 import type { ActionResult } from "@/server/action";
 import { buttonStyles, FormMessage } from "./form";
+import { PressButton } from "./press";
 
 /** Petit bouton qui déclenche une Server Action sur un identifiant et affiche l'éventuelle erreur. */
 export function ActionButton<T>({
@@ -30,7 +31,7 @@ export function ActionButton<T>({
   return (
     <form action={formAction} className="flex flex-col items-end gap-1">
       <input type="hidden" name="id" value={id} />
-      <button
+      <PressButton
         type="submit"
         disabled={pending}
         aria-label={iconOnly ? label : undefined}
@@ -39,7 +40,7 @@ export function ActionButton<T>({
       >
         {icon}
         {iconOnly ? null : pending ? pendingLabel : label}
-      </button>
+      </PressButton>
       <FormMessage state={state} />
     </form>
   );
