@@ -4,6 +4,7 @@ import { guessEventType } from "@/modules/calendar/guess-type";
 describe("catégorie devinée depuis le titre", () => {
   it.each([
     ["Resto avec Marie", "outing"],
+    ["Essentiel en amoureux", "outing"],
     ["Ciné", "outing"],
     ["Piscine bébé nageur", "activity"],
     ["Éveil musical de Hugo", "activity"],
