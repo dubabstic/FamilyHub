@@ -30,7 +30,14 @@ export default async function ComposeMealPage({ searchParams }: PageProps<"/repa
 
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
-      <PageTitle icon={<Utensils size={24} aria-hidden />}>Repas</PageTitle>
+      <PageTitle
+        eyebrow="Repas de la famille"
+        icon={<Utensils size={24} aria-hidden />}
+        // Même hauteur d'en-tête sur les 3 onglets Repas : le titre ne saute pas.
+        aside={<span aria-hidden className="h-10 w-10" />}
+      >
+        Repas
+      </PageTitle>
       <MealTabs active="composer" />
       {!can(ctx.role, "content.write") ? (
         <Card>
