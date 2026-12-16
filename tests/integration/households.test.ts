@@ -12,6 +12,7 @@ async function contextFor(user: SessionUser): Promise<HouseholdContext> {
     householdId: m.householdId,
     householdName: m.householdName,
     timezone: m.timezone,
+    homeColor: m.homeColor as HouseholdContext["homeColor"],
     memberId: m.memberId,
     role: m.role,
     user,
@@ -45,6 +46,19 @@ describe("création d'un foyer", () => {
     const alice = await createUser("Alice");
     await expect(service.createHousehold(alice, { name: "  " })).rejects.toThrow();
     await expect(service.createHousehold(alice, { name: "X", timezone: "Mars/Olympus" })).rejects.toThrow();
+  });
+});
+
+describe("couleur de l'accueil", () => {
+  it("prune par défaut, changée par le propriétaire pour tout le foyer, valeur inconnue refusée", async () => {
+    const alice = await createUser("Alice");
+    await service.createHousehold(alice, { name: "Famille Martin" });
+    const ctx = await contextFor(alice);
+    expect(ctx.homeColor).toBe("prune");
+    await service.setHomeColor(ctx, { color: "bleu-roi" });
+    expect((await contextFor(alice)).homeColor).toBe("bleu-roi");
+    await expect(service.setHomeColor(ctx, { color: "rouge-pompier" })).rejects.toThrow();
+    await expect(service.setHomeColor({ ...ctx, role: "parent" }, { color: "nuit" })).rejects.toThrow();
   });
 });
 

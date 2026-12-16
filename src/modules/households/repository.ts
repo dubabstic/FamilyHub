@@ -17,6 +17,7 @@ export async function findMembershipsOfUser(tx: Tx, userId: string) {
       householdId: household.id,
       householdName: household.name,
       timezone: household.timezone,
+      homeColor: household.homeColor,
       role: householdMember.role,
       displayName: householdMember.displayName,
     })
@@ -33,6 +34,10 @@ export async function insertHousehold(tx: Tx, values: { id: string; name: string
 
 export async function updateHouseholdName(tx: Tx, householdId: string, name: string) {
   await tx.update(household).set({ name }).where(eq(household.id, householdId));
+}
+
+export async function updateHouseholdHomeColor(tx: Tx, householdId: string, homeColor: string) {
+  await tx.update(household).set({ homeColor }).where(eq(household.id, householdId));
 }
 
 export async function insertMember(

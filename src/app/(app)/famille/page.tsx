@@ -103,7 +103,7 @@ export default async function FamilyPage() {
 
       <V2Only>
         <Card title="Couleur de l'accueil">
-          <HomeColorPicker />
+          <HomeColorPicker current={ctx.homeColor} canEdit={can(ctx.role, "household.update")} />
         </Card>
       </V2Only>
     </div>

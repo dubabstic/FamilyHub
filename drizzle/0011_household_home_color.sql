@@ -1,0 +1,1 @@
+ALTER TABLE "household" ADD COLUMN "home_color" text DEFAULT 'prune' NOT NULL;

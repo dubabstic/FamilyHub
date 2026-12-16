@@ -162,12 +162,12 @@
 }
 
 /* V2 — couleur du bandeau d'accueil choisie dans Famille (lib/home-color.ts). */
-[data-ui-version="v2"][data-home-color="nuit"] { --color-plum: #1c2740; }
-[data-ui-version="v2"][data-home-color="ocean"] { --color-plum: #174a5a; }
-[data-ui-version="v2"][data-home-color="foret"] { --color-plum: #1d3d33; }
-[data-ui-version="v2"][data-home-color="sauge"] { --color-plum: #47634f; }
-[data-ui-version="v2"][data-home-color="olive"] { --color-plum: #55531f; }
-[data-ui-version="v2"][data-home-color="bleu-roi"] { --color-plum: #1f4f9a; }
-[data-ui-version="v2"][data-home-color="framboise"] { --color-plum: #7d2647; }
-[data-ui-version="v2"][data-home-color="aubergine"] { --color-plum: #4a1f4f; }
-[data-ui-version="v2"][data-home-color="ardoise"] { --color-plum: #33363d; }
+[data-ui-version="v2"] [data-home-color="nuit"] { --color-plum: #1c2740; }
+[data-ui-version="v2"] [data-home-color="ocean"] { --color-plum: #174a5a; }
+[data-ui-version="v2"] [data-home-color="foret"] { --color-plum: #1d3d33; }
+[data-ui-version="v2"] [data-home-color="sauge"] { --color-plum: #47634f; }
+[data-ui-version="v2"] [data-home-color="olive"] { --color-plum: #55531f; }
+[data-ui-version="v2"] [data-home-color="bleu-roi"] { --color-plum: #1f4f9a; }
+[data-ui-version="v2"] [data-home-color="framboise"] { --color-plum: #7d2647; }
+[data-ui-version="v2"] [data-home-color="aubergine"] { --color-plum: #4a1f4f; }
+[data-ui-version="v2"] [data-home-color="ardoise"] { --color-plum: #33363d; }

@@ -23,7 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   );
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div data-home-color={ctx.homeColor} className="flex min-h-full flex-col">
       <SidebarNav
         header={
           <>

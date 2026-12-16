@@ -125,4 +125,5 @@ Pour ne pas « inventer de fausses fonctionnalités » :
   l'icône est posée sur un carré blanc translucide.
 - Couleur du bandeau de l'accueil au choix dans Famille (V2) : Prune, Nuit, Océan, Forêt, Sauge, Olive, Bleu roi,
   Framboise, Aubergine, Ardoise (`lib/home-color.ts`). Elle remplace `--color-plum` (bandeau, tuile Tâches, blocs
-  prune). L'orange des boutons ne change pas. Choix gardé sur l'appareil, comme V1 / V2.
+  prune). L'orange des boutons ne change pas. Commune au foyer (`household.home_color`, migration 0011),
+  modifiable par le propriétaire.
