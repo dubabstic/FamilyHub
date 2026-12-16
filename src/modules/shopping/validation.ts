@@ -14,6 +14,16 @@ export const itemSchema = z.object({
 });
 export type ItemInput = z.input<typeof itemSchema>;
 
+/** Article saisi en une seule case : « 2 oignons », « 500 g de farine », « lait ». */
+export const itemTextSchema = z.object({
+  text: z.string().trim().min(1, "Écrivez l'article à ajouter.").max(90, "90 caractères maximum."),
+});
+
+export const itemEditSchema = itemTextSchema.extend({
+  category: z.enum(CATEGORY_VALUES, "Rayon invalide."),
+});
+export type ItemEditInput = z.input<typeof itemEditSchema>;
+
 export const generateSchema = z
   .object({ fromDay: isoDay, toDay: isoDay })
   .refine((v) => v.toDay >= v.fromDay, { path: ["toDay"], message: "La fin doit être après le début." })

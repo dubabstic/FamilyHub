@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import { householdMember } from "@/modules/households/schema";
 import type { Tx } from "@/server/db/tenant";
-import { shoppingItem, shoppingList } from "./schema";
+import { shoppingCategoryMemory, shoppingItem, shoppingList } from "./schema";
 
 export function listLists(tx: Tx, householdId: string) {
   return tx
@@ -65,6 +65,46 @@ export async function insertItems(tx: Tx, householdId: string, listId: string, i
     .insert(shoppingItem)
     .values(items.map((item) => ({ householdId, listId, ...item })))
     .returning();
+}
+
+export async function findItem(tx: Tx, householdId: string, id: string) {
+  const [row] = await tx
+    .select()
+    .from(shoppingItem)
+    .where(and(eq(shoppingItem.householdId, householdId), eq(shoppingItem.id, id)));
+  return row;
+}
+
+export async function updateItem(
+  tx: Tx,
+  householdId: string,
+  id: string,
+  values: Pick<ItemValues, "name" | "quantity" | "unit" | "category">,
+) {
+  const rows = await tx
+    .update(shoppingItem)
+    .set(values)
+    .where(and(eq(shoppingItem.householdId, householdId), eq(shoppingItem.id, id)))
+    .returning({ listId: shoppingItem.listId });
+  return rows[0]?.listId;
+}
+
+/** Rayons corrigés par le foyer, par nom simplifié. */
+export function listCategoryMemory(tx: Tx, householdId: string) {
+  return tx
+    .select({ itemKey: shoppingCategoryMemory.itemKey, category: shoppingCategoryMemory.category })
+    .from(shoppingCategoryMemory)
+    .where(eq(shoppingCategoryMemory.householdId, householdId));
+}
+
+export async function rememberCategory(tx: Tx, householdId: string, itemKey: string, category: string) {
+  await tx
+    .insert(shoppingCategoryMemory)
+    .values({ householdId, itemKey, category })
+    .onConflictDoUpdate({
+      target: [shoppingCategoryMemory.householdId, shoppingCategoryMemory.itemKey],
+      set: { category, updatedAt: new Date() },
+    });
 }
 
 /** Coche ou décoche en une seule mise à jour (pas de lecture préalable : sûr si deux parents agissent en même temps). */

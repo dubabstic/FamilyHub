@@ -64,6 +64,13 @@
       "when": 1797338997833,
       "tag": "0008_foods",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797419368844,
+      "tag": "0009_shopping_category_memory",
+      "breakpoints": true
     }
   ]
 }

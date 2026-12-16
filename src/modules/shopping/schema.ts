@@ -8,6 +8,7 @@ import {
   pgTable,
   text,
   timestamp,
+  primaryKey,
   unique,
   uuid,
   boolean,
@@ -63,5 +64,25 @@ export const shoppingItem = pgTable(
     }).onDelete("set null"),
     index("shopping_item_list_idx").on(t.householdId, t.listId),
     householdPolicy("shopping_item", t.householdId),
+  ],
+);
+
+/**
+ * Rayons corrigés à la main par le foyer : la prochaine fois, l'article est rangé au même endroit.
+ * La clé est le nom simplifié (minuscules, sans accents, au singulier : voir itemKey).
+ */
+export const shoppingCategoryMemory = pgTable(
+  "shopping_category_memory",
+  {
+    householdId: uuid("household_id")
+      .notNull()
+      .references(() => household.id, { onDelete: "cascade" }),
+    itemKey: text("item_key").notNull(),
+    category: text("category").notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    primaryKey({ columns: [t.householdId, t.itemKey] }),
+    householdPolicy("shopping_category_memory", t.householdId),
   ],
 );
