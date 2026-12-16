@@ -77,3 +77,13 @@ Pour ne pas « inventer de fausses fonctionnalités » :
 - **Shadcn UI non utilisé** : composants écrits directement en Tailwind, pour limiter les dépendances.
 - Seule valeur de couleur hors CSS : `themeColor` dans `app/layout.tsx` (exigé par Next.js en texte).
 - Captures de l'interface : `docs/captures/`.
+
+## V1 / V2 (refonte en cours)
+
+- La V1 est sauvegardée telle quelle sur la branche `backup/design-v1`.
+- Réglage « Apparence » dans la page Famille : Actuel (V1) / Nouveau (V2). Mémorisé sur l'appareil
+  (`localStorage`, clé `familyhub:ui-version`), sans rien en base. V1 par défaut.
+- La version est posée sur `<html data-ui-version="v1|v2">` avant l'affichage (script de `app/layout.tsx`),
+  sans « flash » au chargement. Les styles V2 se limitent à `[data-ui-version="v2"]` ; les composants
+  peuvent lire la version avec `useUiVersion()` (`components/ui/ui-version.tsx`).
+- Basculer sur V1 restaure l'interface actuelle à 100 % : rien de la V1 n'est modifié.

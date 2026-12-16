@@ -2,6 +2,7 @@ import { Users } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { Avatar } from "@/components/ui/avatar";
 import { Card, PageTitle, RowList } from "@/components/ui/form";
+import { UiVersionSwitch } from "@/components/ui/ui-version";
 import { formatDate } from "@/lib/dates";
 import {
   removeMemberAction,
@@ -79,6 +80,10 @@ export default async function FamilyPage() {
           <RenameHouseholdForm name={ctx.householdName} />
         </Card>
       ) : null}
+
+      <Card title="Apparence">
+        <UiVersionSwitch />
+      </Card>
     </div>
   );
 }
