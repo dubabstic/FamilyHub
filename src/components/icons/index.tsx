@@ -37,6 +37,7 @@ import {
   Lock as PhLock,
   LockOpen as PhLockOpen,
   MapPin as PhMapPin,
+  PencilSimple as PhPencilSimple,
   Play as PhPlay,
   Plus as PhPlus,
   Shapes as PhShapes,
@@ -46,6 +47,7 @@ import {
   SignOut as PhSignOut,
   Sparkle as PhSparkle,
   Star as PhStar,
+  Trash as PhTrash,
   User as PhUser,
   Users as PhUsers,
   X as PhX,
@@ -72,6 +74,7 @@ import {
   LockOpen as LLockOpen,
   LogOut as LLogOut,
   MapPin as LMapPin,
+  Pencil as LPencil,
   Menu as LMenu,
   Play as LPlay,
   Plus as LPlus,
@@ -83,6 +86,7 @@ import {
   Shuffle as LShuffle,
   Sparkles as LSparkles,
   Star as LStar,
+  Trash2 as LTrash2,
   User as LUser,
   Users as LUsers,
   Utensils as LUtensils,
@@ -146,6 +150,7 @@ export const LockOpen = pair(LLockOpen, PhLockOpen, "LockOpen");
 export const LogOut = pair(LLogOut, PhSignOut, "LogOut");
 export const MapPin = pair(LMapPin, PhMapPin, "MapPin");
 export const Menu = pair(LMenu, PhList, "Menu", true);
+export const Pencil = pair(LPencil, PhPencilSimple, "Pencil");
 export const Play = pair(LPlay, PhPlay, "Play");
 export const Plus = pair(LPlus, PhPlus, "Plus", true);
 export const RotateCcw = pair(LRotateCcw, PhArrowCounterClockwise, "RotateCcw", true);
@@ -156,6 +161,7 @@ export const ShoppingCart = pair(LShoppingCart, PhShoppingCartSimple, "ShoppingC
 export const Shuffle = pair(LShuffle, PhShuffle, "Shuffle", true);
 export const Sparkles = pair(LSparkles, PhSparkle, "Sparkles");
 export const Star = pair(LStar, PhStar, "Star");
+export const Trash2 = pair(LTrash2, PhTrash, "Trash2");
 export const User = pair(LUser, PhUser, "User");
 export const Users = pair(LUsers, PhUsers, "Users");
 export const Utensils = pair(LUtensils, PhForkKnife, "Utensils");
