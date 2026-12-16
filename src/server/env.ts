@@ -19,6 +19,8 @@ const envSchema = z.object({
     .refine((value) => Buffer.from(value, "base64").length === 32, "DOCUMENTS_KEY doit faire 32 octets en base64.")
     .optional()
     .or(z.literal("").transform(() => undefined)),
+  // E-mails autorisés à ouvrir la page Admin, séparés par des virgules. Vide = page Admin fermée.
+  ADMIN_EMAILS: z.string().optional(),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
