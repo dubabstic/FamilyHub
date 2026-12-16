@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { listMyHouseholds } from "@/modules/households/service";
 import { requireUser } from "@/server/context";
 import { PublicShell } from "@/components/ui/public-shell";
-import { CreateHouseholdForm } from "./create-household-form";
+import { WelcomeChoice } from "./welcome-choice";
 
 export default async function WelcomePage() {
   const user = await requireUser();
@@ -10,9 +10,9 @@ export default async function WelcomePage() {
   return (
     <PublicShell
       title={`Bienvenue, ${user.name}`}
-      subtitle="Créez votre foyer, puis invitez l'autre parent. Si vous avez reçu une invitation, ouvrez simplement le lien reçu."
+      subtitle="Rejoignez la famille qui vous a invité·e, ou créez votre propre foyer."
     >
-      <CreateHouseholdForm />
+      <WelcomeChoice />
     </PublicShell>
   );
 }

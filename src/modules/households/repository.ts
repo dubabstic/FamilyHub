@@ -32,6 +32,11 @@ export async function insertHousehold(tx: Tx, values: { id: string; name: string
   return row!;
 }
 
+/** Supprime un foyer ; ses données (membres, agenda, repas…) partent avec lui (ON DELETE CASCADE). */
+export async function deleteHousehold(tx: Tx, householdId: string) {
+  await tx.delete(household).where(eq(household.id, householdId));
+}
+
 export async function updateHouseholdName(tx: Tx, householdId: string, name: string) {
   await tx.update(household).set({ name }).where(eq(household.id, householdId));
 }

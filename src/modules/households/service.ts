@@ -150,7 +150,7 @@ export async function acceptInvitation(currentUser: SessionUser, token: string) 
       `Cette invitation a été envoyée à ${found.email}. Connectez-vous avec cette adresse pour l'accepter.`,
     );
   }
-  return withHousehold({ householdId: found.householdId, userId: currentUser.id }, async (tx) => {
+  const joined = await withHousehold({ householdId: found.householdId, userId: currentUser.id }, async (tx) => {
     const alreadyMember = (await repo.findMembershipsOfUser(tx, currentUser.id)).some(
       (m) => m.householdId === found.householdId,
     );
@@ -165,4 +165,30 @@ export async function acceptInvitation(currentUser: SessionUser, token: string) 
     });
     return { householdId: found.householdId, member };
   });
+  await removeSoloHouseholds(currentUser.id);
+  return joined;
+}
+
+/**
+ * Quand une personne appartient à plusieurs foyers, supprime ceux où elle est seule
+ * (typiquement le foyer créé à l'inscription avant d'accepter une invitation).
+ * L'app affiche toujours le plus ancien foyer : sans ce ménage, la personne invitée
+ * resterait bloquée dans son foyer vide. Un foyer partagé avec quelqu'un n'est jamais touché,
+ * et si tous ses foyers sont « solo », rien n'est supprimé.
+ */
+export async function removeSoloHouseholds(userId: string) {
+  const memberships = await listMyHouseholds(userId);
+  if (memberships.length < 2) return [];
+  const solo: string[] = [];
+  for (const m of memberships) {
+    const members = await withHousehold({ householdId: m.householdId, userId }, (tx) =>
+      repo.listMembers(tx, m.householdId),
+    );
+    if (members.length === 1 && members[0]?.userId === userId && m.role === "owner") solo.push(m.householdId);
+  }
+  if (solo.length === memberships.length) return [];
+  for (const householdId of solo) {
+    await withHousehold({ householdId, userId }, (tx) => repo.deleteHousehold(tx, householdId));
+  }
+  return solo;
 }

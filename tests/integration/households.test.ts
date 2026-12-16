@@ -90,6 +90,44 @@ describe("invitation du second parent", () => {
     await expect(service.acceptInvitation(bob, token)).rejects.toMatchObject({ code: "INVITATION_INVALID" });
   });
 
+  it("un compte qui avait déjà créé son foyer (vide) le quitte en rejoignant", async () => {
+    const alice = await createUser("Alice");
+    const marie = await createUser("Marie", "marie@exemple.fr");
+    await service.createHousehold(marie, { name: "Foyer de Marie" });
+    await service.createHousehold(alice, { name: "Famille Martin" });
+    const ctx = await contextFor(alice);
+    const { token } = await service.createInvitation(ctx, { email: "marie@exemple.fr" });
+
+    await service.acceptInvitation(marie, token);
+    const mine = await service.listMyHouseholds(marie.id);
+    expect(mine.map((m) => m.householdName)).toEqual(["Famille Martin"]);
+    expect((await contextFor(marie)).householdId).toBe(ctx.householdId);
+  });
+
+  it("ne supprime jamais un foyer partagé, ni le dernier foyer", async () => {
+    const alice = await createUser("Alice");
+    const bob = await createUser("Bob", "bob@exemple.fr");
+    const carla = await createUser("Carla", "carla@exemple.fr");
+    await service.createHousehold(bob, { name: "Foyer de Bob" });
+    const bobCtx = await contextFor(bob);
+    const invite = await service.createInvitation(bobCtx, { email: "carla@exemple.fr" });
+    await service.acceptInvitation(carla, invite.token);
+
+    await service.createHousehold(alice, { name: "Famille Martin" });
+    const ctx = await contextFor(alice);
+    const { token } = await service.createInvitation(ctx, { email: "bob@exemple.fr" });
+    await service.acceptInvitation(bob, token);
+    // Le foyer de Bob est partagé avec Carla : il est conservé.
+    expect((await service.listMyHouseholds(bob.id)).map((m) => m.householdName)).toEqual([
+      "Foyer de Bob",
+      "Famille Martin",
+    ]);
+
+    // Un seul foyer solo, sans autre foyer : rien n'est supprimé.
+    expect(await service.removeSoloHouseholds(alice.id)).toEqual([]);
+    expect(await service.listMyHouseholds(alice.id)).toHaveLength(1);
+  });
+
   it("refuse une autre adresse que celle invitée", async () => {
     const alice = await createUser("Alice");
     const mallory = await createUser("Mallory", "mallory@exemple.fr");
