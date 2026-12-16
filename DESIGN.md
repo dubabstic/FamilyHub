@@ -96,3 +96,10 @@ Pour ne pas « inventer de fausses fonctionnalités » :
 - `components/ui-v2/` : `FamilyHubLogo` (logo « Galets », vertical avec « La maison en harmonie », horizontal, symbole),
   `OrganicPatternBg` (motif « Prune doux » 7 %, `public/motif/motif-prune.svg`), `V1Only` / `V2Only`.
 - Écart volontaire : logo Galets et motif à 7 % choisis par Simon (le brief V2 décrivait un autre logo et 3,5 %).
+
+### Étape 3 (éléments communs en V2, classes `v2:` uniquement)
+
+- `Avatar` : anneau 2,5 px ; `FamilyBar` : avatars 52 px. `WeekStrip` : jours en micro-labels, numéros 18 px gras.
+- `EventCard` : barre de couleur de la catégorie à gauche, badge 46 px, heure en gras. `Card` : `rounded-3xl`, plus aérée.
+- `PageTitle` : icône masquée (le grand titre suffit). Barre du bas et menu latéral translucides ; rubrique active
+  du menu latéral sur fond prune.

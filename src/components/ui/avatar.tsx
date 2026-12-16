@@ -39,6 +39,8 @@ export function Avatar({
       aria-hidden={decorative || undefined}
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-full border-2 border-surface font-semibold ring-2",
+        // V2 : anneau plus épais, initiales plus marquées.
+        "v2:font-bold v2:ring-[2.5px]",
         tone.badge,
         tone.ring,
         SIZES[size],

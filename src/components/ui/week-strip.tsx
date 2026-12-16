@@ -41,18 +41,18 @@ export function WeekStrip({
                 pillClassName="rounded-2xl bg-accent shadow-accent"
                 className="flex flex-col items-center gap-0.5 rounded-2xl py-2 text-ink transition-colors not-data-active:hover:bg-surface data-active:text-on-accent"
               >
-                <span className="text-badge font-medium text-ink-soft group-data-active:text-on-accent/90">
+                <span className="text-badge font-medium text-ink-soft group-data-active:text-on-accent/90 v2:text-[0.625rem] v2:font-bold v2:tracking-[0.08em] v2:uppercase">
                   {SHORT_DAYS[index]}
                 </span>
                 <span
-                  className={cn("text-sm font-semibold", day === today && "text-accent group-data-active:text-on-accent")}
+                  className={cn("text-sm font-semibold tabular-nums v2:text-lg v2:leading-6 v2:font-bold", day === today && "text-accent group-data-active:text-on-accent")}
                 >
                   {Number(day.slice(8, 10))}
                 </span>
                 <span
                   aria-hidden
                   className={cn(
-                    "h-1 w-1 rounded-full",
+                    "h-1 w-1 rounded-full v2:h-1.5 v2:w-1.5",
                     marked.includes(day) ? "bg-accent group-data-active:bg-on-accent" : "bg-transparent",
                   )}
                 />

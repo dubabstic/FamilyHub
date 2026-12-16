@@ -174,7 +174,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={cn("flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card", className)}>
+    <section className={cn("flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card v2:rounded-3xl v2:p-5", className)}>
       {title ? (
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-h2 font-semibold text-ink">{title}</h2>
@@ -216,7 +216,8 @@ export function PageTitle({
       ) : null}
       <div className="flex items-center justify-between gap-3">
         <h1 className="flex min-w-0 items-center gap-2.5 text-h1 font-bold text-ink">
-          {icon ? <span className="shrink-0 text-ink">{icon}</span> : null}
+          {/* V2 : le grand titre suffit, l'icône disparaît. */}
+          {icon ? <span className="shrink-0 text-ink v2:hidden">{icon}</span> : null}
           <span className="min-w-0 break-words">{children}</span>
         </h1>
         {aside}
