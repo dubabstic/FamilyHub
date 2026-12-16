@@ -49,7 +49,7 @@ Cartes `rounded-2xl` + bordure `line` + `shadow-card` ; badges d'icône 40×40 `
 | `PressLink`, `PressButton` | `press.tsx` | Lien ou bouton qui s'enfonce légèrement à l'appui |
 | `PillGroup`, `PillLink`, `PillButton`, `Pill` | `sliding-pill.tsx` | Pastille active qui glisse (onglets, jours, barre du bas) |
 | `AnimatedList` | `animated-list.tsx` | Liste qui apparaît en fondu et se réorganise sans saut |
-| Illustrations, logo | `illustrations.tsx` | SVG « flat » aux couleurs du thème (accueil, listes vides, connexion) |
+| Illustrations, logo | `illustrations.tsx` + `public/logo/` | Illustrations SVG « flat » ; logo V2 « Galets » (horizontal, vertical, symbole) |
 
 Catégories → icône + couleur : `category-style.ts` (ex. médical = santé verte, activité = enfants violet).
 Icônes : Lucide (`lucide-react`). Animations : Motion (`motion/react`).

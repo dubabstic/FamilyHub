@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 /**
  * Illustrations « flat » douces, réservées aux moments clés (accueil, listes vides).
  * Dessinées en SVG avec les couleurs du thème : légères, nettes à toutes les tailles.
@@ -46,16 +48,25 @@ export function StarIllustration({ className = "h-24 w-28" }: { className?: stri
   );
 }
 
-/** Logo : maison au cœur + nom. */
-export function Logo({ compact = false }: { compact?: boolean }) {
-  return (
-    <span className="inline-flex items-center gap-2.5">
-      <svg viewBox="0 0 40 40" className="h-9 w-9" aria-hidden>
-        <rect width="40" height="40" rx="12" className="fill-accent" />
-        <path d="M10 20 L20 11 L30 20 V29 a2 2 0 0 1 -2 2 H12 a2 2 0 0 1 -2 -2z" className="fill-none stroke-on-accent" strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M20 27 c-3 -2.5 -5.5 -4.3 -5.5 -6.6 a2.7 2.7 0 0 1 5.5 -1 a2.7 2.7 0 0 1 5.5 1 c0 2.3 -2.5 4.1 -5.5 6.6z" className="fill-on-accent" />
-      </svg>
-      {compact ? null : <span className="font-heading text-xl font-bold tracking-tight text-ink">FamilyHub</span>}
-    </span>
-  );
+/**
+ * Logo V2 « Galets » : un toit doux au-dessus de trois galets (parent, enfant, bébé).
+ * Fichiers dans public/logo/ (texte vectorisé, identique partout).
+ * - "horizontal" : symbole + nom côte à côte (barre latérale de l'app)
+ * - "vertical" : nom sous le symbole (écrans de connexion, bienvenue…)
+ * - compact : symbole seul
+ */
+export function Logo({
+  compact = false,
+  variant = "horizontal",
+}: {
+  compact?: boolean;
+  variant?: "horizontal" | "vertical";
+}) {
+  if (compact) {
+    return <Image src="/logo/familyhub-symbole.svg" alt="FamilyHub" width={92} height={80} className="h-9 w-auto" priority />;
+  }
+  if (variant === "vertical") {
+    return <Image src="/logo/familyhub-vertical.svg" alt="FamilyHub" width={336} height={226} className="h-24 w-auto" priority />;
+  }
+  return <Image src="/logo/familyhub-horizontal.svg" alt="FamilyHub" width={560} height={94} className="h-9 w-auto" priority />;
 }

@@ -19,7 +19,7 @@ export function PublicShell({
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-10 pb-12">
       <div className="flex justify-center">
-        <Logo />
+        <Logo variant="vertical" />
       </div>
       {illustration ? (
         <div className="flex justify-center">
