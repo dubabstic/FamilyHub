@@ -40,7 +40,8 @@ export default async function ComposeMealPage({ searchParams }: PageProps<"/repa
         <>
           <MealComposer
             foods={foods.map(({ id, name, group, isHidden }) => ({ id, name, group, isHidden }))}
-            meals={meals}
+            // Pour ne pas répéter les mêmes repas : seulement ceux de la même liste (bébé, ou adultes sans enfant).
+            meals={meals.filter((m) => (kids.length > 0 ? m.forBaby : m.forAdults))}
             days={days.map((d) => ({ value: d, label: capitalize(formatWeekday(d)) }))}
             defaultDay={firstDay}
             kids={kids.map((k) => ({ value: k.id, label: k.firstName }))}

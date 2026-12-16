@@ -22,6 +22,7 @@ export const MEAL_FIELD_LABELS = {
   label: "Repas",
   notes: "Notes",
   foodIds: "Aliments",
+  childIds: "Pour",
   group: "Famille",
 };
 

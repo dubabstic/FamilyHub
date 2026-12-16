@@ -6,7 +6,13 @@ import { field, fieldList } from "@/lib/validation";
 import { type ActionResult, runAction } from "@/server/action";
 import { getHouseholdContext } from "@/server/context";
 import * as service from "./service";
-import type { FoodInput, IngredientInput, MealEntryInput } from "./validation";
+import { ADULTS_VALUE, type FoodInput, type IngredientInput, type MealEntryInput } from "./validation";
+
+/** Le champ « Pour » mêle la case Adultes et les enfants cochés. */
+function forWhom(formData: FormData) {
+  const values = fieldList(formData, "childIds");
+  return { forAdults: values.includes(ADULTS_VALUE), childIds: values.filter((v) => v !== ADULTS_VALUE) };
+}
 
 type FormState = ActionResult<undefined> | null;
 
@@ -95,7 +101,7 @@ export async function saveMealAction(_prev: FormState, formData: FormData): Prom
       day: field(formData, "day"),
       slot: field(formData, "slot") as MealEntryInput["slot"],
       notes: field(formData, "notes"),
-      childIds: fieldList(formData, "childIds"),
+      ...forWhom(formData),
     };
     if (mode === "foods") {
       await service.composeMeal(ctx, { ...common, foodIds: fieldList(formData, "foodIds") }, id);
@@ -129,7 +135,7 @@ export async function composeMealAction(_prev: FormState, formData: FormData): P
       day: field(formData, "day"),
       slot: field(formData, "slot") as MealEntryInput["slot"],
       foodIds: fieldList(formData, "foodIds"),
-      childIds: fieldList(formData, "childIds"),
+      ...forWhom(formData),
     });
     return undefined;
   });

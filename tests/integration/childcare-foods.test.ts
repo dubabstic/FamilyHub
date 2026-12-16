@@ -118,7 +118,7 @@ describe("composer un repas", () => {
     const first = await foodIds(a, "Panais", "Poulet");
     const { id } = await meals.composeMeal(a.ctx, { day, slot: "lunch", foodIds: first, childIds: [tom.id] });
     const second = await foodIds(a, "Carotte", "Poulet");
-    await meals.composeMeal(a.ctx, { day, slot: "dinner", foodIds: second, notes: "Bien cuit" }, id);
+    await meals.composeMeal(a.ctx, { day, slot: "dinner", foodIds: second, notes: "Bien cuit", forAdults: true }, id);
     expect(await meals.listMealPlan(a.ctx, "2026-12-14")).toMatchObject([
       { id, slot: "dinner", label: "Carotte + poulet", notes: "Bien cuit", children: [] },
     ]);
@@ -133,7 +133,7 @@ describe("composer un repas", () => {
   });
 
   it("ne modifie pas le repas d'un autre foyer", async () => {
-    const meal = { day: "2026-12-16", slot: "lunch" as const };
+    const meal = { day: "2026-12-16", slot: "lunch" as const, forAdults: true };
     const { id } = await meals.planMeal(b.ctx, { ...meal, label: "Chez B" });
     await expect(meals.planMeal(a.ctx, { ...meal, label: "Pris" }, id)).rejects.toMatchObject({ code: "NOT_FOUND" });
     const ids = await foodIds(a, "Panais");
@@ -142,7 +142,7 @@ describe("composer un repas", () => {
   });
 
   it("refuse trop d'aliments d'une même famille, et les aliments d'un autre foyer", async () => {
-    const base = { day: "2026-12-16", slot: "lunch" as const };
+    const base = { day: "2026-12-16", slot: "lunch" as const, forAdults: true };
     await expect(meals.composeMeal(a.ctx, { ...base, foodIds: [] })).rejects.toThrow();
     const tooMany = await foodIds(a, "Panais", "Carotte", "Navet");
     await expect(meals.composeMeal(a.ctx, { ...base, foodIds: tooMany })).rejects.toMatchObject({ code: "VALIDATION" });

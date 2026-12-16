@@ -86,6 +86,8 @@ export const mealPlanEntry = pgTable(
     recipeId: uuid("recipe_id"),
     label: text("label"),
     notes: text("notes"),
+    /** Repas des adultes. Le repas est pour bébé si un enfant y est lié ; il peut être pour les deux. */
+    forAdults: boolean("for_adults").notNull().default(false),
     ...timestamps,
   },
   (t) => [

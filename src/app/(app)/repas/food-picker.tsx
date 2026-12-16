@@ -11,7 +11,7 @@ import { FOOD_GROUP_LABELS } from "@/modules/meals/labels";
 import { type MixFood, suggestMix } from "@/modules/meals/mix";
 
 export type Food = MixFood & { isHidden: boolean };
-export type ComposedMeal = { entryId: string; day: string; foodIds: string[] };
+export type ComposedMeal = { entryId: string; day: string; forAdults: boolean; forBaby: boolean; foodIds: string[] };
 
 /** Nombre de jours pendant lesquels un mélange n'est pas reproposé. */
 const MEMORY_DAYS = 14;
