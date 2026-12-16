@@ -170,12 +170,11 @@
       color-mix(in srgb, var(--color-plum) 16%, #faf7f2) 0%,
       color-mix(in srgb, var(--color-plum) 6%, #faf7f2) 45%,
       #f6eee4 100%
-    )
-    fixed;
+    );
 }
 [data-ui-version="v2"] [data-home-color]::before {
   content: "";
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
@@ -226,4 +225,12 @@ html:not([data-ui-version="v2"]) .ico-v2,
 /* V2 : rubrique active de la barre du bas → fond de l'icône plus marqué. */
 [data-ui-version="v2"] .group[data-active] .ico-v2 [opacity] {
   opacity: 0.4;
+}
+
+/* Coque d'app ((app)/layout.tsx) : seule la zone centrale défile, la page elle-même reste immobile. */
+html:has([data-app-shell]),
+html:has([data-app-shell]) body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }

@@ -327,7 +327,7 @@ function OpenPanel({ children }: { children: ReactNode }) {
     const top = list.getBoundingClientRect().top + card.offsetTop - list.offsetTop;
     if (top >= 0) return;
     const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollBy({ top: top - 12, behavior: isReduced ? "auto" : "smooth" });
+    (document.getElementById("app-scroll") ?? window).scrollBy({ top: top - 12, behavior: isReduced ? "auto" : "smooth" });
   }, []);
   return (
     <motion.div

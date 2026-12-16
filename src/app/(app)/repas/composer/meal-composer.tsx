@@ -74,7 +74,7 @@ export function MealComposer({
                   type="button"
                   onClick={() => {
                     mix.replaceWith(idea.map((f) => f.id));
-                    window.scrollTo({ top: 0 });
+                    (document.getElementById("app-scroll") ?? window).scrollTo({ top: 0 });
                   }}
                   className="min-h-11 w-full py-2 text-left text-sm font-medium text-ink hover:text-accent"
                 >
