@@ -85,6 +85,7 @@ export default async function MealsPage({ searchParams }: PageProps<"/repas">) {
                 label: e.label ?? "",
                 recipeId: e.recipeId,
                 notes: e.notes,
+                forAdults: e.forAdults,
                 children: e.children,
                 foodIds: composed.find((m) => m.entryId === e.id)?.foodIds ?? [],
               })),

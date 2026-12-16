@@ -57,8 +57,10 @@ describe("planning des repas", () => {
     const c = await crepes(a);
     const lea = await children.createChild(a.ctx, { firstName: "Léa", birthDate: "2024-01-01" });
     await meals.planMeal(a.ctx, { day: "2026-12-16", slot: "dinner", recipeId: c.id, childIds: [lea.id] });
-    await meals.planMeal(a.ctx, { day: "2026-12-15", slot: "lunch", label: "Restes" });
+    await meals.planMeal(a.ctx, { day: "2026-12-15", slot: "lunch", label: "Restes", forAdults: true });
     await expect(meals.planMeal(a.ctx, { day: "2026-12-15", slot: "lunch" })).rejects.toThrow();
+    // Un repas est toujours pour quelqu'un : les adultes, un enfant, ou les deux.
+    await expect(meals.planMeal(a.ctx, { day: "2026-12-15", slot: "lunch", label: "Personne" })).rejects.toThrow();
 
     const plan = await meals.listMealPlan(a.ctx, "2026-12-14");
     expect(plan.map((e) => [e.day, e.label])).toEqual([
@@ -66,6 +68,7 @@ describe("planning des repas", () => {
       ["2026-12-16", "Crêpes"],
     ]);
     expect(plan[1]!.children.map((x) => x.name)).toEqual(["Léa"]);
+    expect(plan.map((e) => e.forAdults)).toEqual([true, false]);
 
     await meals.deleteRecipe(a.ctx, c.id);
     const after = await meals.listMealPlan(a.ctx, "2026-12-14");
@@ -97,10 +100,10 @@ describe("liste de courses", () => {
 
   it("génère la liste depuis les menus : additionne, ignore ce qui est déjà dans la liste", async () => {
     const c = await crepes(a);
-    await meals.planMeal(a.ctx, { day: "2026-12-15", slot: "dinner", recipeId: c.id });
-    await meals.planMeal(a.ctx, { day: "2026-12-17", slot: "snack", recipeId: c.id });
-    await meals.planMeal(a.ctx, { day: "2026-12-30", slot: "dinner", recipeId: c.id }); // hors période
-    await meals.planMeal(a.ctx, { day: "2026-12-16", slot: "lunch", label: "Pique-nique" });
+    await meals.planMeal(a.ctx, { day: "2026-12-15", slot: "dinner", recipeId: c.id, forAdults: true });
+    await meals.planMeal(a.ctx, { day: "2026-12-17", slot: "snack", recipeId: c.id, forAdults: true });
+    await meals.planMeal(a.ctx, { day: "2026-12-30", slot: "dinner", recipeId: c.id, forAdults: true }); // hors période
+    await meals.planMeal(a.ctx, { day: "2026-12-16", slot: "lunch", label: "Pique-nique", forAdults: true });
     const [list] = await shopping.listLists(a.ctx);
     await shopping.addItem(a.ctx, list!.id, { name: "lait", unit: "L", category: "frais" });
 
@@ -121,7 +124,7 @@ describe("liste de courses", () => {
 describe("isolation entre foyers", () => {
   it("recettes, planning et listes de B sont invisibles et intouchables pour A", async () => {
     const cB = await crepes(b);
-    await meals.planMeal(b.ctx, { day: "2026-12-15", slot: "dinner", recipeId: cB.id });
+    await meals.planMeal(b.ctx, { day: "2026-12-15", slot: "dinner", recipeId: cB.id, forAdults: true });
     const [listB] = await shopping.listLists(b.ctx);
     const itemB = await shopping.addItem(b.ctx, listB!.id, { name: "Pain" });
 
@@ -130,7 +133,7 @@ describe("isolation entre foyers", () => {
     await expect(meals.getRecipe(a.ctx, cB.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
     await expect(meals.addIngredient(a.ctx, cB.id, { name: "Intrus" })).rejects.toMatchObject({ code: "NOT_FOUND" });
     await expect(meals.deleteRecipe(a.ctx, cB.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
-    await expect(meals.planMeal(a.ctx, { day: "2026-12-15", slot: "lunch", recipeId: cB.id })).rejects.toMatchObject({
+    await expect(meals.planMeal(a.ctx, { day: "2026-12-15", slot: "lunch", recipeId: cB.id, forAdults: true })).rejects.toMatchObject({
       code: "VALIDATION",
     });
 

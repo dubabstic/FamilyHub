@@ -211,7 +211,8 @@ export default async function HomePage() {
               href="/repas"
               icon={MEAL_STYLE.icon}
               tone={MEAL_STYLE.tone}
-              title={meals.map((m) => m.label).join(" · ")}
+              // Les repas que seul bébé mange sont signalés, ceux des adultes restent tels quels.
+              title={meals.map((m) => (m.forAdults ? m.label : `Bébé : ${m.label}`)).join(" · ")}
               meta={`Au menu aujourd'hui · ${meals.map((m) => MEAL_SLOT_LABELS[m.slot]).join(", ")}`}
             />
           ) : null}
