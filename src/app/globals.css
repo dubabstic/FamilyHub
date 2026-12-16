@@ -9,6 +9,9 @@
  * (Tailwind 4 se configure ici, dans @theme : il n'y a plus de tailwind.config.ts.)
  */
 @theme {
+  /* Arrondi des blocs (V2) */
+  --radius-card: 14px;
+
   /* Surfaces */
   --color-canvas: #faf8f5;
   --color-surface: #ffffff;
@@ -70,6 +73,8 @@
  */
 [data-ui-version="v2"] {
   --color-canvas: #faf7f2;
+  /* Fond des blocs : sable un peu plus soutenu que le fond, sans bordure ni ombre. */
+  --color-card-tint: #f5efe7;
   --color-muted: #f5efe6;
   --color-plum: #261935;
   --color-ink: #261935;
@@ -135,3 +140,34 @@
     line-height: 1.1;
   }
 }
+
+/*
+ * V2 — blocs « fonds teintés » : plus de cadre blanc, de bordure ni d'ombre ; un fond sable discret
+ * et des coins à 14 px. Hors @layer exprès, pour passer devant les classes bg-surface / border /
+ * shadow-card des composants (V1 inchangée). Les cartes d'événement ont leur propre teinte.
+ */
+[data-ui-version="v2"]
+  main
+  :is(.shadow-card, .border.bg-surface):not(.bg-plum, input, textarea, select, button, .rounded-full, .rounded-lg, [data-tinted-card]) {
+  background: var(--color-card-tint);
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: var(--radius-card);
+}
+[data-ui-version="v2"] main .divide-y > .bg-surface {
+  background: transparent;
+}
+[data-ui-version="v2"] main .bg-plum:not(header) {
+  border-radius: var(--radius-card);
+}
+
+/* V2 — couleur du bandeau d'accueil choisie dans Famille (lib/home-color.ts). */
+[data-ui-version="v2"][data-home-color="nuit"] { --color-plum: #1c2740; }
+[data-ui-version="v2"][data-home-color="ocean"] { --color-plum: #174a5a; }
+[data-ui-version="v2"][data-home-color="foret"] { --color-plum: #1d3d33; }
+[data-ui-version="v2"][data-home-color="sauge"] { --color-plum: #47634f; }
+[data-ui-version="v2"][data-home-color="olive"] { --color-plum: #55531f; }
+[data-ui-version="v2"][data-home-color="bleu-roi"] { --color-plum: #1f4f9a; }
+[data-ui-version="v2"][data-home-color="framboise"] { --color-plum: #7d2647; }
+[data-ui-version="v2"][data-home-color="aubergine"] { --color-plum: #4a1f4f; }
+[data-ui-version="v2"][data-home-color="ardoise"] { --color-plum: #33363d; }

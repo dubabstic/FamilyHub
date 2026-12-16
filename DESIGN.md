@@ -94,8 +94,9 @@ Pour ne pas « inventer de fausses fonctionnalités » :
   prune `#261935`, corail `#F46A47`, pastilles plus contrastées, ombre `0 8px 24px -6px`), titres 32 px ExtraBold.
   Nouvelles tailles `text-display` (40 px) et `text-eyebrow` (11 px). Variante Tailwind `v2:` pour le reste.
 - `components/ui-v2/` : `FamilyHubLogo` (logo « Galets », vertical avec « La maison en harmonie », horizontal, symbole),
-  `OrganicPatternBg` (motif « Prune doux » 7 %, `public/motif/motif-prune.svg`), `V1Only` / `V2Only`.
-- Écart volontaire : logo Galets et motif à 7 % choisis par Simon (le brief V2 décrivait un autre logo et 3,5 %).
+  `V1Only` / `V2Only`, `HomeColorPicker`.
+- Écart volontaire : logo Galets choisi par Simon (le brief V2 décrivait un autre logo). Le motif de fond a été
+  essayé puis retiré à sa demande (voir « Retouches » plus bas).
 
 ### Étape 3 (éléments communs en V2, classes `v2:` uniquement)
 
@@ -107,10 +108,21 @@ Pour ne pas « inventer de fausses fonctionnalités » :
 ### Étape 4 (écrans en V2)
 
 - Connexion : champs 48 px sur fond blanc, libellés nets, bouton avec flèche, carte flottante.
-- Accueil : en-tête avec dégradé et motif corail en filigrane, « Foyer … » en micro-label, badges de rôle
+- Accueil : en-tête avec dégradé, « Foyer … » en micro-label, badges de rôle
   sous les avatars, carte du jour avec gros chiffre corail, mini-cartes Courses (%) et Tâches.
 - Agenda, Repas, Tâches, Enfants, Famille : micro-label au-dessus du titre (`PageTitle eyebrow`).
 - Repas : jour vertical (micro-label + 24 px), badge Dîner / Déjeuner. Courses : anneau épais, barre en
   10 segments, rayons en micro-labels, cases 24 px. Tâches : chiffres À faire / En cours.
 - Fiche enfant : carte héros prune (avatar 72 px, âge en badge) + grille bento (anniversaire, infos clés, suivi, notes).
   Taille, poids et crèche ne sont pas enregistrés : pas affichés. Famille : rôles en badges colorés, invitation sur fond chaud.
+
+### Retouches V2 (choix de Simon, 16 décembre 2026)
+
+- Plus de motif de fond ni dans l'en-tête de l'accueil : fond uni sable.
+- Blocs « fonds teintés » : plus de cadre blanc, de bordure ni d'ombre ; fond `--color-card-tint` (#f5efe7),
+  coins `--radius-card` (14 px). Règle CSS hors `@layer` dans `globals.css`, V2 seulement.
+- `EventCard` : plus de barre de couleur ; la carte prend la teinte pastel de sa catégorie (`TONE_CLASSES[tone].tint`),
+  l'icône est posée sur un carré blanc translucide.
+- Couleur du bandeau de l'accueil au choix dans Famille (V2) : Prune, Nuit, Océan, Forêt, Sauge, Olive, Bleu roi,
+  Framboise, Aubergine, Ardoise (`lib/home-color.ts`). Elle remplace `--color-plum` (bandeau, tuile Tâches, blocs
+  prune). L'orange des boutons ne change pas. Choix gardé sur l'appareil, comme V1 / V2.

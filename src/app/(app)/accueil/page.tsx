@@ -70,9 +70,7 @@ export default async function HomePage() {
   return (
     <>
       {/* En-tête prune : salutation et membres de la famille */}
-      <header className="relative isolate -mx-5 -mt-6 flex flex-col gap-5 overflow-hidden rounded-b-3xl bg-plum px-6 pt-8 pb-10 text-on-accent lg:mx-0 lg:mt-0 lg:rounded-3xl v2:rounded-b-[2rem] v2:bg-[radial-gradient(120%_90%_at_85%_0%,#36244b_0%,var(--color-plum)_60%)] v2:pb-12 lg:v2:rounded-[2rem]">
-        {/* V2 : motif corail en filigrane dans l'en-tête */}
-        <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden bg-[url(/motif/motif-corail.svg)] bg-size-[420px_420px] opacity-40 v2:block" />
+      <header className="relative isolate -mx-5 -mt-6 flex flex-col gap-5 overflow-hidden rounded-b-3xl bg-plum px-6 pt-8 pb-10 text-on-accent lg:mx-0 lg:mt-0 lg:rounded-3xl v2:rounded-b-[2rem] v2:bg-[radial-gradient(120%_90%_at_85%_0%,color-mix(in_srgb,var(--color-plum)_82%,white)_0%,var(--color-plum)_60%)] v2:pb-12 lg:v2:rounded-[2rem]">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
             <span className="hidden text-eyebrow font-bold tracking-[0.08em] text-on-accent/60 uppercase v2:block">
