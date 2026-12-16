@@ -38,7 +38,7 @@ export function PublicShell({
         <h1 className="text-h1 font-bold text-ink">{title}</h1>
         {subtitle ? <p className="text-sm text-ink-soft">{subtitle}</p> : null}
       </div>
-      <div className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-card v2:rounded-3xl v2:p-6">{children}</div>
+      <div className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-card v2:rounded-3xl v2:p-6 v2:shadow-[0_24px_48px_-16px_rgb(45_30_62/0.16)]">{children}</div>
     </main>
   );
 }

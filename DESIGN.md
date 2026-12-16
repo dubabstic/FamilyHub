@@ -103,3 +103,14 @@ Pour ne pas « inventer de fausses fonctionnalités » :
 - `EventCard` : barre de couleur de la catégorie à gauche, badge 46 px, heure en gras. `Card` : `rounded-3xl`, plus aérée.
 - `PageTitle` : icône masquée (le grand titre suffit). Barre du bas et menu latéral translucides ; rubrique active
   du menu latéral sur fond prune.
+
+### Étape 4 (écrans en V2)
+
+- Connexion : champs 48 px sur fond blanc, libellés nets, bouton avec flèche, carte flottante.
+- Accueil : en-tête avec dégradé et motif corail en filigrane, « Foyer … » en micro-label, badges de rôle
+  sous les avatars, carte du jour avec gros chiffre corail, mini-cartes Courses (%) et Tâches.
+- Agenda, Repas, Tâches, Enfants, Famille : micro-label au-dessus du titre (`PageTitle eyebrow`).
+- Repas : jour vertical (micro-label + 24 px), badge Dîner / Déjeuner. Courses : anneau épais, barre en
+  10 segments, rayons en micro-labels, cases 24 px. Tâches : chiffres À faire / En cours.
+- Fiche enfant : carte héros prune (avatar 72 px, âge en badge) + grille bento (anniversaire, infos clés, suivi, notes).
+  Taille, poids et crèche ne sont pas enregistrés : pas affichés. Famille : rôles en badges colorés, invitation sur fond chaud.

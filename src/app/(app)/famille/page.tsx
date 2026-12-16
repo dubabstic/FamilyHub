@@ -15,6 +15,12 @@ import { InviteForm } from "./invite-form";
 import { RenameHouseholdForm } from "./rename-form";
 
 const ROLE_LABELS = { owner: "Propriétaire", parent: "Parent", caregiver: "Aidant" } as const;
+// V2 : badge de rôle coloré.
+const ROLE_BADGES = {
+  owner: "bg-family-soft text-family",
+  parent: "bg-kids-soft text-kids",
+  caregiver: "bg-health-soft text-health",
+} as const;
 
 export default async function FamilyPage() {
   const ctx = await getHouseholdContext();
@@ -27,20 +33,28 @@ export default async function FamilyPage() {
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-5">
-      <PageTitle icon={<Users size={24} aria-hidden />}>{ctx.householdName}</PageTitle>
+      <PageTitle eyebrow="Votre foyer" icon={<Users size={24} aria-hidden />}>
+        {ctx.householdName}
+      </PageTitle>
 
       <Card title="Membres du foyer">
         <RowList>
           {members.map((member) => (
             <li key={member.id} className="flex items-center gap-3 py-3">
-              <Avatar id={member.id} name={member.displayName} decorative />
+              <Avatar id={member.id} name={member.displayName} decorative className="v2:h-13 v2:w-13 v2:text-sm" />
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="text-h3 font-semibold text-ink">
                   {member.displayName}
                   {member.id === ctx.memberId ? <span className="font-normal text-ink-soft"> (vous)</span> : null}
                 </span>
                 <span className="truncate text-meta text-ink-soft">
-                  {ROLE_LABELS[member.role]} · {member.email}
+                  <span className="v2:hidden">{ROLE_LABELS[member.role]} · </span>
+                  {member.email}
+                </span>
+                <span
+                  className={`mt-1 hidden self-start rounded-full px-2 py-0.5 text-badge font-bold tracking-[0.06em] uppercase v2:inline ${ROLE_BADGES[member.role]}`}
+                >
+                  {ROLE_LABELS[member.role]}
                 </span>
               </div>
               {can(ctx.role, "members.remove") && member.role !== "owner" ? (
@@ -52,7 +66,7 @@ export default async function FamilyPage() {
       </Card>
 
       {canManage ? (
-        <Card title="Inviter l'autre parent">
+        <Card title="Inviter l'autre parent" className="v2:border-transparent v2:bg-muted">
           <InviteForm />
           {invitations.length > 0 ? (
             <div className="flex flex-col gap-2">

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button, Field, FormMessage } from "@/components/ui/form";
@@ -31,8 +32,9 @@ export function AuthForm({ mode, next }: { mode: "signin" | "signup"; next?: str
         errors={errors?.password}
       />
       <FormMessage state={state} />
-      <Button type="submit" disabled={pending} className="w-full">
+      <Button type="submit" disabled={pending} className="w-full v2:min-h-12">
         {pending ? "Patientez…" : mode === "signup" ? "Créer mon compte" : "Se connecter"}
+        {pending ? null : <ArrowRight size={18} aria-hidden className="hidden v2:inline" />}
       </Button>
       {mode === "signup" ? (
         <p className="text-center text-sm text-ink-soft">

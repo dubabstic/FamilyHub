@@ -80,7 +80,7 @@ export default async function ShoppingListPage({ params }: PageProps<"/courses/[
             <div className="flex items-center gap-5">
               <ProgressRing value={total ? doneCount / total : 0} />
               <div className="flex flex-1 flex-col gap-2">
-                <p className="font-heading text-xl font-bold text-ink">
+                <p className="font-heading text-xl font-bold text-ink tabular-nums v2:text-[1.75rem] v2:font-extrabold v2:tracking-tight">
                   {doneCount} / {total} <span className="text-sm font-medium text-ink-soft">articles</span>
                 </p>
                 <ProgressBar value={total ? doneCount / total : 0} />
@@ -104,7 +104,7 @@ export default async function ShoppingListPage({ params }: PageProps<"/courses/[
             if (items.length === 0) return null;
             return (
               <section key={category.value} className="flex flex-col gap-2">
-                <SectionTitle>{category.label}</SectionTitle>
+                <SectionTitle eyebrowInV2>{category.label}</SectionTitle>
                 <Card className="py-1">
                   <AnimatedList
                     className="divide-y divide-line"

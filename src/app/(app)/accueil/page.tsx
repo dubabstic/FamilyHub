@@ -1,4 +1,4 @@
-import { ChevronRight, Clock, Plus } from "lucide-react";
+import { CheckCircle2, ChevronRight, Clock, Plus, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { ActionForm } from "@/components/ui/action-form";
 import { AnimatedList } from "@/components/ui/animated-list";
@@ -12,6 +12,7 @@ import { HomeIllustration } from "@/components/ui/illustrations";
 import { PressLink } from "@/components/ui/press";
 import { RoundCheck } from "@/components/ui/round-check";
 import { SheetButton } from "@/components/ui/sheet";
+import { V2Only } from "@/components/ui-v2/version-only";
 import { cn } from "@/lib/cn";
 import { formatRelativeDay, formatShortMonth, formatWeekday, todayIn, utcToZoned } from "@/lib/dates";
 import { createEventAction } from "@/modules/calendar/actions";
@@ -24,6 +25,7 @@ import { MEAL_SLOT_LABELS } from "@/modules/meals/labels";
 import { listMealPlan } from "@/modules/meals/service";
 import { setTaskStatusAction } from "@/modules/tasks/actions";
 import { listOpenTasks } from "@/modules/tasks/service";
+import { getList, listLists } from "@/modules/shopping/service";
 import { getHouseholdContext } from "@/server/context";
 import { can } from "@/server/permissions";
 import { EventFields } from "../agenda/event-fields";
@@ -41,6 +43,12 @@ export default async function HomePage() {
     listChildren(ctx),
     listMealPlan(ctx, today, 1),
   ]);
+  // V2 : avancement de la première liste de courses (mini-carte « Courses »).
+  const firstList = (await listLists(ctx))[0];
+  const shopping = firstList ? await getList(ctx, firstList.id) : null;
+  const shoppingTotal = shopping?.items.length ?? 0;
+  const shoppingDone = shopping?.items.filter((i) => i.checkedAt).length ?? 0;
+  const shoppingPercent = shoppingTotal === 0 ? 0 : Math.round((shoppingDone / shoppingTotal) * 100);
   const canWrite = can(ctx.role, "content.write");
 
   const now = new Date();
@@ -51,8 +59,8 @@ export default async function HomePage() {
   const lateCount = tasks.filter((t) => t.dueOn && t.dueOn < today).length;
   const firstName = ctx.user.name.split(" ")[0];
   const people = [
-    ...members.map((m) => ({ id: m.id, name: m.displayName })),
-    ...kids.map((k) => ({ id: k.id, name: k.firstName })),
+    ...members.map((m) => ({ id: m.id, name: m.displayName, badge: m.role === "caregiver" ? "Aidant" : "Parent" })),
+    ...kids.map((k) => ({ id: k.id, name: k.firstName, badge: "Enfant" })),
   ];
   const subtitle =
     lateCount > 0
@@ -62,13 +70,18 @@ export default async function HomePage() {
   return (
     <>
       {/* En-tête prune : salutation et membres de la famille */}
-      <header className="-mx-5 -mt-6 flex flex-col gap-5 rounded-b-3xl bg-plum px-6 pt-8 pb-10 text-on-accent lg:mx-0 lg:mt-0 lg:rounded-3xl">
+      <header className="relative isolate -mx-5 -mt-6 flex flex-col gap-5 overflow-hidden rounded-b-3xl bg-plum px-6 pt-8 pb-10 text-on-accent lg:mx-0 lg:mt-0 lg:rounded-3xl v2:rounded-b-[2rem] v2:bg-[radial-gradient(120%_90%_at_85%_0%,#36244b_0%,var(--color-plum)_60%)] v2:pb-12 lg:v2:rounded-[2rem]">
+        {/* V2 : motif corail en filigrane dans l'en-tête */}
+        <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden bg-[url(/motif/motif-corail.svg)] bg-size-[420px_420px] opacity-40 v2:block" />
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
+            <span className="hidden text-eyebrow font-bold tracking-[0.08em] text-on-accent/60 uppercase v2:block">
+              Foyer {ctx.householdName}
+            </span>
             <h1 className="text-h1 font-bold text-on-accent">Bonjour {firstName}</h1>
             <p className="text-sm text-on-accent/80">{subtitle}</p>
           </div>
-          <Avatar id={ctx.memberId} name={ctx.user.name} />
+          <Avatar id={ctx.memberId} name={ctx.user.name} className="v2:h-13 v2:w-13 v2:text-sm" />
         </div>
         <FamilyBar
           people={people}
@@ -80,14 +93,22 @@ export default async function HomePage() {
       {/* Résumé du jour, qui chevauche l'en-tête */}
       <PressLink
         href="/agenda"
-        className="relative -mt-10 flex items-center lg:mx-6 gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card hover:border-accent/40"
+        className="relative -mt-10 flex items-center lg:mx-6 gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card hover:border-accent/40 v2:gap-5 v2:rounded-3xl v2:p-5"
       >
-        <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-soft text-accent">
+        {/* V2 : gros chiffre du jour en corail, sans pastille */}
+        <span className="hidden shrink-0 flex-col items-center border-r border-line pr-5 v2:flex">
+          <span className="text-eyebrow font-bold tracking-[0.08em] text-ink-faint uppercase">{formatShortMonth(today)}</span>
+          <span className="font-heading text-display font-extrabold tracking-tight text-accent tabular-nums">
+            {Number(today.slice(8, 10))}
+          </span>
+        </span>
+        <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-accent-soft text-accent v2:hidden">
           <span className="text-badge font-semibold uppercase">{formatShortMonth(today)}</span>
           <span className="font-heading text-xl leading-none font-bold">{Number(today.slice(8, 10))}</span>
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-h3 font-semibold text-ink first-letter:uppercase">{formatWeekday(today)}</span>
+          <span className="hidden text-eyebrow font-bold tracking-[0.08em] text-ink-faint uppercase v2:block">Aujourd&apos;hui</span>
+          <span className="text-h3 font-semibold text-ink first-letter:uppercase v2:text-lg v2:font-bold">{formatWeekday(today)}</span>
           <span className="text-meta font-medium text-ink-soft">
             {todayEvents.length === 0
               ? "Aucun événement aujourd'hui"
@@ -98,6 +119,54 @@ export default async function HomePage() {
         </span>
         <ChevronRight size={20} className="shrink-0 text-ink-faint" aria-hidden />
       </PressLink>
+
+      {/* V2 : mini-cartes « bento » Courses + Tâches */}
+      <V2Only>
+        <div className="grid grid-cols-2 gap-3 lg:mx-6">
+          <PressLink
+            href="/courses"
+            className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-4 shadow-card hover:border-accent/40"
+          >
+            <span className="flex items-center justify-between">
+              <span className="text-eyebrow font-bold tracking-[0.08em] text-ink-faint uppercase">Courses</span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-meals-soft text-meals">
+                <ShoppingCart size={16} aria-hidden />
+              </span>
+            </span>
+            <span className="font-heading text-4xl leading-none font-extrabold tracking-tight text-ink tabular-nums">
+              {shoppingPercent}
+              <span className="text-xl text-ink-faint">%</span>
+            </span>
+            <span className="h-1.5 overflow-hidden rounded-full bg-muted">
+              <span className="block h-full rounded-full bg-meals" style={{ width: `${shoppingPercent}%` }} />
+            </span>
+            <span className="text-meta text-ink-soft">
+              {shoppingTotal === 0 ? "Liste vide" : `${shoppingDone} sur ${shoppingTotal} dans le panier`}
+            </span>
+          </PressLink>
+          <PressLink
+            href="/taches"
+            className="flex flex-col gap-3 rounded-3xl bg-plum p-4 text-on-accent shadow-card"
+          >
+            <span className="flex items-center justify-between">
+              <span className="text-eyebrow font-bold tracking-[0.08em] text-on-accent/60 uppercase">Tâches</span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-on-accent/10 text-on-accent">
+                <CheckCircle2 size={16} aria-hidden />
+              </span>
+            </span>
+            <span className="font-heading text-4xl leading-none font-extrabold tracking-tight tabular-nums">
+              {tasks.length}
+            </span>
+            <span className="text-meta text-on-accent/70">
+              {tasks.length === 0
+                ? "Rien à faire"
+                : lateCount > 0
+                  ? `à faire, dont ${lateCount} en retard`
+                  : "à faire"}
+            </span>
+          </PressLink>
+        </div>
+      </V2Only>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="flex flex-col gap-3">

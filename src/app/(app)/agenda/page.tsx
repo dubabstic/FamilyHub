@@ -78,6 +78,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
   return (
     <div className={cn("flex w-full flex-col gap-5", monthView ? "max-w-5xl" : "max-w-3xl")}>
       <PageTitle
+        eyebrow={`Aujourd'hui • ${formatWeekday(today).split(" ")[0]}`}
         icon={<CalendarDays size={24} aria-hidden />}
         aside={
           <div className="flex items-center gap-2">

@@ -3,7 +3,8 @@ import { cn } from "@/lib/cn";
 import { Avatar } from "./avatar";
 import { PressLink } from "./press";
 
-export type FamilyPerson = { id: string; name: string };
+/** `badge` : petit rôle affiché sous le prénom en V2 (Parent, Enfant…). */
+export type FamilyPerson = { id: string; name: string; badge?: string };
 
 /**
  * Barre des membres du foyer (parents et enfants).
@@ -39,6 +40,16 @@ export function FamilyBar({
             <span className={cn("max-w-14 truncate text-badge font-medium v2:font-semibold", active ? "text-accent" : label)}>
               {person.name.split(" ")[0]}
             </span>
+            {person.badge ? (
+              <span
+                className={cn(
+                  "-mt-1 hidden rounded-full px-1.5 py-px text-[0.5625rem] font-bold tracking-[0.06em] uppercase v2:inline",
+                  onDark ? "bg-on-accent/12 text-on-accent/80" : "bg-muted text-ink-soft",
+                )}
+              >
+                {person.badge}
+              </span>
+            ) : null}
           </>
         );
         return hrefFor ? (

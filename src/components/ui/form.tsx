@@ -8,9 +8,9 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { PressButton, PressLink } from "./press";
 
-const labelText = "text-meta font-medium text-ink-soft";
+const labelText = "text-meta font-medium text-ink-soft v2:font-semibold v2:text-ink";
 const controlClass =
-  "min-h-11 w-full rounded-xl border border-line bg-muted px-3.5 py-2.5 text-base text-ink transition-colors focus:border-accent focus:bg-surface focus:outline-none aria-[invalid=true]:border-danger";
+  "min-h-11 w-full rounded-xl border border-line bg-muted px-3.5 py-2.5 text-base text-ink transition-colors focus:border-accent focus:bg-surface focus:outline-none aria-[invalid=true]:border-danger v2:min-h-12 v2:bg-surface v2:focus:ring-4 v2:focus:ring-accent/15";
 
 export function Field({
   label,
@@ -187,10 +187,26 @@ export function Card({
 }
 
 /** Titre de section posé sur le fond (hors carte). */
-export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+export function SectionTitle({
+  children,
+  aside,
+  eyebrowInV2 = false,
+}: {
+  children: ReactNode;
+  aside?: ReactNode;
+  /** V2 : titre en micro-label (petites majuscules espacées), ex. rayons des courses. */
+  eyebrowInV2?: boolean;
+}) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <h2 className="text-h2 font-semibold text-ink">{children}</h2>
+      <h2
+        className={cn(
+          "text-h2 font-semibold text-ink",
+          eyebrowInV2 && "v2:px-1 v2:font-sans v2:text-eyebrow v2:font-bold v2:tracking-[0.08em] v2:text-ink-faint v2:uppercase",
+        )}
+      >
+        {children}
+      </h2>
       {aside}
     </div>
   );
@@ -201,11 +217,14 @@ export function PageTitle({
   aside,
   back,
   icon,
+  eyebrow,
 }: {
   children: ReactNode;
   aside?: ReactNode;
   back?: { href: string; label: string };
   icon?: ReactNode;
+  /** V2 : micro-label au-dessus du titre (ex. « Aujourd'hui • mercredi »). */
+  eyebrow?: string;
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -215,11 +234,16 @@ export function PageTitle({
         </Link>
       ) : null}
       <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+        {eyebrow ? (
+          <span className="hidden text-eyebrow font-bold tracking-[0.08em] text-ink-faint uppercase v2:block">{eyebrow}</span>
+        ) : null}
         <h1 className="flex min-w-0 items-center gap-2.5 text-h1 font-bold text-ink">
           {/* V2 : le grand titre suffit, l'icône disparaît. */}
           {icon ? <span className="shrink-0 text-ink v2:hidden">{icon}</span> : null}
           <span className="min-w-0 break-words">{children}</span>
         </h1>
+        </div>
         {aside}
       </div>
     </div>

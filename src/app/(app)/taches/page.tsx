@@ -48,6 +48,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/taches">) 
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
       <PageTitle
+        eyebrow={`Foyer ${ctx.householdName}`}
         icon={<CheckCircle2 size={24} aria-hidden />}
         aside={
           canWrite ? (
@@ -64,6 +65,19 @@ export default async function TasksPage({ searchParams }: PageProps<"/taches">) 
       >
         Tâches
       </PageTitle>
+      {/* V2 : deux chiffres clés avant la liste */}
+      <div className="hidden grid-cols-2 gap-3 v2:grid">
+        <div className="flex flex-col gap-1.5 rounded-3xl bg-plum p-4 text-on-accent shadow-card">
+          <span className="text-eyebrow font-bold tracking-[0.08em] text-on-accent/60 uppercase">À faire</span>
+          <span className="font-heading text-4xl leading-none font-extrabold tracking-tight tabular-nums">{todo.length}</span>
+        </div>
+        <div className="flex flex-col gap-1.5 rounded-3xl border border-line bg-surface p-4 shadow-card">
+          <span className="text-eyebrow font-bold tracking-[0.08em] text-ink-faint uppercase">En cours</span>
+          <span className="font-heading text-4xl leading-none font-extrabold tracking-tight text-ink tabular-nums">
+            {doing.length}
+          </span>
+        </div>
+      </div>
       <SegmentedTabs
         label="Statut des tâches"
         active={view}
@@ -124,7 +138,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/taches">) 
                       {t.priority !== "normal" && !isDone ? (
                         <span
                           className={cn(
-                            "rounded-full px-2 py-0.5 text-badge font-medium",
+                            "rounded-full px-2 py-0.5 text-badge font-medium v2:font-bold v2:tracking-[0.06em] v2:uppercase",
                             t.priority === "high" ? "bg-accent-soft text-accent" : "bg-meals-soft text-meals",
                           )}
                         >
