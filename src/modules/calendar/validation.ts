@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { idSchema, isoDay, optionalText } from "@/lib/validation";
 
-export const EVENT_TYPES = ["family", "personal", "medical", "activity"] as const;
+export const EVENT_TYPES = ["family", "personal", "medical", "activity", "outing"] as const;
 
 const time = z
   .string()

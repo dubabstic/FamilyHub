@@ -1,11 +1,12 @@
 import type { FoodGroup } from "./foods";
 import type { MealSlot } from "./schema";
 
+/** Noms belges des repas (choix de Simon) : déjeuner le matin, dîner à midi, souper le soir. */
 export const MEAL_SLOT_LABELS: Record<MealSlot, string> = {
-  breakfast: "Petit-déjeuner",
-  lunch: "Déjeuner",
+  breakfast: "Déjeuner",
+  lunch: "Dîner",
   snack: "Goûter",
-  dinner: "Dîner",
+  dinner: "Souper",
 };
 
 export const MEAL_FIELD_LABELS = {

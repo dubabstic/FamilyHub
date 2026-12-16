@@ -63,15 +63,14 @@ export function EventCard({
   );
   const className = cn(
     "relative flex items-center gap-3 overflow-hidden rounded-2xl border border-line bg-surface p-3.5 shadow-card transition-colors",
-    "v2:gap-3.5 v2:rounded-card v2:border-transparent v2:p-4 v2:shadow-none",
-    TONE_CLASSES[tone].tint,
+    "v2:gap-3.5 v2:rounded-card v2:p-4",
   );
   return href ? (
-    <PressLink href={href} data-tinted-card="" className={cn(className, "hover:border-accent/40")}>
+    <PressLink href={href} data-tinted-card="" data-tone={tone} className={cn(className, "hover:border-accent/40")}>
       {body}
     </PressLink>
   ) : (
-    <div data-tinted-card="" className={className}>
+    <div data-tinted-card="" data-tone={tone} className={className}>
       {body}
     </div>
   );

@@ -1,5 +1,6 @@
 import { CheckboxGroup, Field, Select, TextArea, Toggle } from "@/components/ui/form";
 import { EVENT_TYPE_LABELS } from "@/modules/calendar/labels";
+import { TypeGuesser } from "./type-guesser";
 
 const TYPE_OPTIONS = Object.entries(EVENT_TYPE_LABELS).map(([value, label]) => ({ value, label }));
 
@@ -30,7 +31,9 @@ export function EventFields({
   return (
     <>
       <Field label="Titre" name="title" required maxLength={120} defaultValue={defaults.title} />
-      <Select label="Type" name="type" options={TYPE_OPTIONS} defaultValue={defaults.type ?? "family"} />
+      <Select label="Catégorie" name="type" options={TYPE_OPTIONS} defaultValue={defaults.type ?? "family"} />
+      {/* Nouvel événement : la catégorie suit le titre tant qu'on ne l'a pas choisie soi-même. */}
+      {defaults.title ? null : <TypeGuesser />}
       <Toggle name="allDay" defaultChecked={defaults.allDay} label="Journée entière (les heures sont alors ignorées)" />
       <div className="grid grid-cols-2 gap-3">
         <Field label="Date" name="startDate" type="date" required defaultValue={defaults.startDate} />

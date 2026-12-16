@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { MotionProvider } from "@/components/ui/motion-provider";
-import { DEFAULT_UI_VERSION, UI_VERSION_BOOT_SCRIPT } from "@/lib/ui-version";
 import "./globals.css";
 
 // Polices téléchargées à la construction et servies par l'app (aucun appel à Google côté visiteur).
@@ -23,17 +22,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // data-ui-version : V1 ou V2, corrigé avant l'affichage par le script ci-dessous
-    // (d'où suppressHydrationWarning, limité à cet attribut de <html>).
+    // data-ui-version="v2" : la V1 a été retirée (choix de Simon), la V2 est la seule interface.
+    // Les styles V2 restent écrits avec la variante « v2: » et [data-ui-version="v2"].
     <html
       lang="fr"
-      data-ui-version={DEFAULT_UI_VERSION}
-      suppressHydrationWarning
+      data-ui-version="v2"
       className={`h-full ${inter.variable} ${jakarta.variable}`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: UI_VERSION_BOOT_SCRIPT }} />
-      </head>
       <body className="flex min-h-full flex-col">
         <MotionProvider>{children}</MotionProvider>
       </body>

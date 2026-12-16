@@ -20,7 +20,7 @@ import { child } from "@/modules/children/schema";
 import { household, householdMember } from "@/modules/households/schema";
 import { householdPolicy, idColumn, timestamps } from "@/server/db/rls";
 
-export const eventType = pgEnum("event_type", ["family", "personal", "medical", "activity"]);
+export const eventType = pgEnum("event_type", ["family", "personal", "medical", "activity", "outing"]);
 export type EventType = (typeof eventType.enumValues)[number];
 
 export const event = pgTable(

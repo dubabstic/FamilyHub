@@ -7,6 +7,7 @@ import {
   type AppIcon,
   Shapes,
   ShieldAlert,
+  Sparkles,
   User,
   Utensils,
 } from "@/components/icons";
@@ -20,6 +21,7 @@ export const EVENT_STYLE: Record<EventType, { icon: AppIcon; tone: Tone }> = {
   family: { icon: CalendarHeart, tone: "family" },
   activity: { icon: Shapes, tone: "kids" },
   personal: { icon: User, tone: "school" },
+  outing: { icon: Sparkles, tone: "outing" },
 };
 
 /** Icône et couleur des informations du suivi d'un enfant. */
