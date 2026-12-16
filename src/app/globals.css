@@ -134,6 +134,19 @@
   input[type="radio"] {
     accent-color: var(--color-health);
   }
+  /* Safari iPhone : les champs date/heure natifs ont une largeur minimale à eux et débordent
+     de leur colonne. On les rend souples comme les autres champs. */
+  input:is([type="date"], [type="time"], [type="datetime-local"]) {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+  input:is([type="date"], [type="time"], [type="datetime-local"])::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 1.5em;
+  }
 }
 
 /* V2 : titres de page plus affirmés (l'emporte sur font-bold des pages, en V2 seulement). */
