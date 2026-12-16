@@ -118,54 +118,6 @@ export default async function HomePage() {
         <ChevronRight size={20} className="shrink-0 text-ink-faint" aria-hidden />
       </PressLink>
 
-      {/* V2 : mini-cartes « bento » Courses + Tâches */}
-      <V2Only>
-        <div className="grid grid-cols-2 gap-3 lg:mx-6">
-          <PressLink
-            href="/courses"
-            className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-4 shadow-card hover:border-accent/40"
-          >
-            <span className="flex items-center justify-between">
-              <span className="text-eyebrow font-bold tracking-[0.08em] text-ink-faint uppercase">Courses</span>
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-meals-soft text-meals">
-                <ShoppingCart size={16} aria-hidden />
-              </span>
-            </span>
-            <span className="font-heading text-4xl leading-none font-extrabold tracking-tight text-ink tabular-nums">
-              {shoppingPercent}
-              <span className="text-xl text-ink-faint">%</span>
-            </span>
-            <span className="h-1.5 overflow-hidden rounded-full bg-muted">
-              <span className="block h-full rounded-full bg-meals" style={{ width: `${shoppingPercent}%` }} />
-            </span>
-            <span className="text-meta text-ink-soft">
-              {shoppingTotal === 0 ? "Liste vide" : `${shoppingDone} sur ${shoppingTotal} dans le panier`}
-            </span>
-          </PressLink>
-          <PressLink
-            href="/taches"
-            className="flex flex-col gap-3 rounded-3xl bg-plum p-4 text-on-accent shadow-card"
-          >
-            <span className="flex items-center justify-between">
-              <span className="text-eyebrow font-bold tracking-[0.08em] text-on-accent/60 uppercase">Tâches</span>
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-on-accent/10 text-on-accent">
-                <CheckCircle2 size={16} aria-hidden />
-              </span>
-            </span>
-            <span className="font-heading text-4xl leading-none font-extrabold tracking-tight tabular-nums">
-              {tasks.length}
-            </span>
-            <span className="text-meta text-on-accent/70">
-              {tasks.length === 0
-                ? "Rien à faire"
-                : lateCount > 0
-                  ? `à faire, dont ${lateCount} en retard`
-                  : "à faire"}
-            </span>
-          </PressLink>
-        </div>
-      </V2Only>
-
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="flex flex-col gap-3">
           <SectionTitle
@@ -274,6 +226,54 @@ export default async function HomePage() {
           </Card>
         </section>
       </div>
+
+      {/* V2 : mini-cartes « bento » Courses + Tâches */}
+      <V2Only>
+        <div className="grid grid-cols-2 gap-3 lg:mx-6">
+          <PressLink
+            href="/courses"
+            className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-4 shadow-card hover:border-accent/40"
+          >
+            <span className="flex items-center justify-between">
+              <span className="text-eyebrow font-bold tracking-[0.08em] text-ink-faint uppercase">Courses</span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-meals-soft text-meals">
+                <ShoppingCart size={16} aria-hidden />
+              </span>
+            </span>
+            <span className="font-heading text-4xl leading-none font-extrabold tracking-tight text-ink tabular-nums">
+              {shoppingPercent}
+              <span className="text-xl text-ink-faint">%</span>
+            </span>
+            <span className="h-1.5 overflow-hidden rounded-full bg-muted">
+              <span className="block h-full rounded-full bg-meals" style={{ width: `${shoppingPercent}%` }} />
+            </span>
+            <span className="text-meta text-ink-soft">
+              {shoppingTotal === 0 ? "Liste vide" : `${shoppingDone} sur ${shoppingTotal} dans le panier`}
+            </span>
+          </PressLink>
+          <PressLink
+            href="/taches"
+            className="flex flex-col gap-3 rounded-3xl bg-plum p-4 text-on-accent shadow-card"
+          >
+            <span className="flex items-center justify-between">
+              <span className="text-eyebrow font-bold tracking-[0.08em] text-on-accent/60 uppercase">Tâches</span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-on-accent/10 text-on-accent">
+                <CheckCircle2 size={16} aria-hidden />
+              </span>
+            </span>
+            <span className="font-heading text-4xl leading-none font-extrabold tracking-tight tabular-nums">
+              {tasks.length}
+            </span>
+            <span className="text-meta text-on-accent/70">
+              {tasks.length === 0
+                ? "Rien à faire"
+                : lateCount > 0
+                  ? `à faire, dont ${lateCount} en retard`
+                  : "à faire"}
+            </span>
+          </PressLink>
+        </div>
+      </V2Only>
 
       {canWrite ? (
         <SheetButton
