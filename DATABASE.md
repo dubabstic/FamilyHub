@@ -48,12 +48,14 @@ composites `(household_id, …)` : un lien entre deux foyers est impossible.
 | Agenda | `event_assignee` | event_id, member_id | responsables (plusieurs possibles) |
 | Agenda | `event_child` | event_id, child_id | enfants concernés |
 | Crèche | `childcare_run` | child_id, day, kind (`drop_off`/`pick_up`), member_id | un seul responsable par trajet ; pas de ligne = pas de trajet ; supprimée avec l'enfant ou le membre |
-| Repas | `recipe` | name, instructions, prep_minutes, servings, is_favorite | |
+| Repas | `recipe` | name, instructions, prep_minutes, servings, is_favorite, for_baby, moment (`meal`/`snack`), portion_size, portion_unit | `servings` = portions que donne la recette, base du calcul des quantités |
 | Repas | `recipe_ingredient` | recipe_id, name, quantity, unit, category (rayon) | |
 | Repas | `meal_plan_entry` | day, slot (`breakfast`/`lunch`/`snack`/`dinner`), recipe_id, label, notes | `label` garde le nom si la recette est supprimée |
 | Repas | `meal_plan_entry_child` | entry_id, child_id | |
 | Repas | `food` | name, food_group (`vegetable`/`starch`/`protein`/`fruit`), category (rayon), is_hidden | liste de départ créée d'office (`src/modules/meals/foods.ts`) ; nom unique par foyer |
 | Repas | `meal_plan_entry_food` | entry_id, food_id | aliments d'un repas composé |
+| Batch | `batch_lot` | recipe_id, label, moment (`meal`/`snack`), storage (`fridge`/`freezer`), prepared_on, portions_made, portions_left, portion_size, portion_unit, notes | `0 ≤ portions_left ≤ portions_made ≤ 100` (contrainte) ; recette supprimée → `recipe_id` à NULL, `label` garde le nom |
+| Batch | `batch_lot_child` | lot_id, child_id | enfants d'un lot ; supprimé avec le lot ou l'enfant |
 | Courses | `shopping_list` | name, archived_at | une liste « Courses » est créée d'office |
 | Courses | `shopping_item` | list_id, name, quantity, unit, category, from_meal_plan, checked_at, checked_by_member_id | |
 | Tâches | `task` | title, description, status (`todo`/`in_progress`/`done`), priority (`low`/`normal`/`high`), due_on, assignee_member_id, completed_at, series_id | |
@@ -91,6 +93,8 @@ deux rôles avec des mots de passe forts avant la première migration.
 | `0006_auth_rate_limit.sql` | limite anti-force brute |
 | `0007_childcare.sql` | semaine de crèche |
 | `0008_foods.sql` | aliments et repas composés |
+| `0009` à `0015` | mémoire des rayons, repas adultes, couleur d'accueil, documents de l'enfant, sorties, reclassement, admin |
+| `0016_batch_cooking.sql` | batch cooking bébé : infos de portion des recettes, `batch_lot`, `batch_lot_child` (idempotente) |
 
 Procédure pour modifier le schéma :
 

@@ -60,6 +60,16 @@ courses avec progression, tâches en 3 onglets, fiche enfant en onglets. Détail
 - [x] Repas : la carte d'un jour s'ouvre pour faire le menu sur place (aliments, recette ou texte libre) ;
       un repas déjà prévu peut être modifié
 
+## Batch cooking bébé ✅ (16/12/2026)
+
+- [x] Recettes : « recette bébé », repas ou goûter, taille d'une portion (ex. 150 g)
+- [x] Calculateur « Pour combien de portions ? » sur chaque recette : quantités recalculées, ajout aux courses
+- [x] Onglet **Batch** : lots rangés au frigo / au congélateur, par enfant, portions restantes
+- [x] Nouvelle session : portions au frigo + au congélateur, ingrédients recalculés, envoi facultatif aux courses
+- [x] « Servir 1 portion » d'un clic, ajout au planning du jour coché par défaut (ligne Bébé), « +1 » pour corriger
+- [x] Repère doux d'âge des lots (plus de 2 jours au frigo, plus de 3 mois au congélateur) et conseils d'organisation,
+      avec la mention « ne remplacent pas l'avis d'un professionnel de santé »
+
 ## Plus tard (hors V1)
 
 Import de l'agenda Apple (reporté).

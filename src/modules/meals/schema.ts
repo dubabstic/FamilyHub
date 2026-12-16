@@ -23,6 +23,10 @@ import { child } from "@/modules/children/schema";
 import { household } from "@/modules/households/schema";
 import { householdPolicy, idColumn, timestamps } from "@/server/db/rls";
 
+/** Moment pour lequel une recette ou un lot est prévu : un repas ou un goûter. */
+export const mealMoment = pgEnum("meal_moment", ["meal", "snack"]);
+export type MealMoment = (typeof mealMoment.enumValues)[number];
+
 export const recipe = pgTable(
   "recipe",
   {
@@ -33,8 +37,15 @@ export const recipe = pgTable(
     name: text("name").notNull(),
     instructions: text("instructions"),
     prepMinutes: integer("prep_minutes"),
+    /** Nombre de portions que donne la recette : base du calcul des quantités. */
     servings: integer("servings"),
     isFavorite: boolean("is_favorite").notNull().default(false),
+    /** Recette pensée pour bébé (proposée en premier pour le batch cooking). */
+    forBaby: boolean("for_baby").notNull().default(false),
+    moment: mealMoment("moment").notNull().default("meal"),
+    /** Taille d'une portion (ex. 150 g, 1 pot), facultative. */
+    portionSize: numeric("portion_size", { precision: 8, scale: 2, mode: "number" }),
+    portionUnit: text("portion_unit"),
     ...timestamps,
   },
   (t) => [

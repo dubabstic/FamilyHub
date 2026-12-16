@@ -1,4 +1,4 @@
-import { Clock, Star, Users, X } from "@/components/icons";
+import { Baby, Clock, Star, Users, X } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm } from "@/components/ui/action-form";
@@ -11,13 +11,15 @@ import {
   toggleFavoriteAction,
   updateRecipeAction,
 } from "@/modules/meals/actions";
-import { MEAL_FIELD_LABELS } from "@/modules/meals/labels";
+import { MEAL_FIELD_LABELS, MEAL_MOMENT_LABELS } from "@/modules/meals/labels";
 import { getRecipe } from "@/modules/meals/service";
 import { CATEGORY_LABELS, SHOPPING_CATEGORIES, type ShoppingCategory } from "@/modules/shopping/categories";
 import { getHouseholdContext } from "@/server/context";
 import { AppError } from "@/server/errors";
 import { can } from "@/server/permissions";
+import { listLists } from "@/modules/shopping/service";
 import { RecipeFields } from "../recipe-fields";
+import { PortionCalculator } from "./portion-calculator";
 
 export default async function RecipePage({ params }: PageProps<"/repas/recettes/[id]">) {
   const { id } = await params;
@@ -27,6 +29,7 @@ export default async function RecipePage({ params }: PageProps<"/repas/recettes/
     throw error;
   });
   const canWrite = can(ctx.role, "content.write");
+  const lists = await listLists(ctx);
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-5">
@@ -47,8 +50,23 @@ export default async function RecipePage({ params }: PageProps<"/repas/recettes/
       >
         {recipe.name}
       </PageTitle>
-      {recipe.prepMinutes || recipe.servings ? (
+      {recipe.prepMinutes || recipe.servings || recipe.forBaby || recipe.moment === "snack" || recipe.portionSize ? (
         <div className="flex flex-wrap gap-2">
+          {recipe.forBaby ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-kids-soft px-3 py-1.5 text-meta font-medium text-kids">
+              <Baby size={14} aria-hidden /> Bébé
+            </span>
+          ) : null}
+          {recipe.moment === "snack" ? (
+            <span className="inline-flex items-center rounded-full bg-meals-soft px-3 py-1.5 text-meta font-medium text-meals">
+              {MEAL_MOMENT_LABELS.snack}
+            </span>
+          ) : null}
+          {recipe.portionSize ? (
+            <span className="inline-flex items-center rounded-full bg-muted px-3 py-1.5 text-meta font-medium text-ink-soft">
+              1 portion = {formatQuantity(recipe.portionSize, recipe.portionUnit)}
+            </span>
+          ) : null}
           {recipe.prepMinutes ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-meals-soft px-3 py-1.5 text-meta font-medium text-meals">
               <Clock size={14} aria-hidden /> {recipe.prepMinutes} min
@@ -107,6 +125,18 @@ export default async function RecipePage({ params }: PageProps<"/repas/recettes/
         ) : null}
       </Card>
 
+      {recipe.ingredients.length > 0 ? (
+        <PortionCalculator
+          recipeId={recipe.id}
+          servings={recipe.servings}
+          portionSize={recipe.portionSize}
+          portionUnit={recipe.portionUnit}
+          ingredients={recipe.ingredients.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, unit: i.unit }))}
+          lists={lists.map((l) => ({ value: l.id, label: l.name }))}
+          canWrite={canWrite}
+        />
+      ) : null}
+
       {recipe.instructions ? (
         <Card title="Préparation">
           <p className="text-sm leading-relaxed whitespace-pre-line text-ink">{recipe.instructions}</p>
@@ -124,6 +154,10 @@ export default async function RecipePage({ params }: PageProps<"/repas/recettes/
                 prepMinutes: recipe.prepMinutes?.toString() ?? "",
                 servings: recipe.servings?.toString() ?? "",
                 isFavorite: recipe.isFavorite,
+                forBaby: recipe.forBaby,
+                moment: recipe.moment,
+                portionSize: recipe.portionSize?.toString() ?? "",
+                portionUnit: recipe.portionUnit ?? "",
               }}
             />
           </ActionForm>

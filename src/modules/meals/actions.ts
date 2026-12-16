@@ -22,6 +22,10 @@ const recipeInput = (formData: FormData) => ({
   prepMinutes: field(formData, "prepMinutes"),
   servings: field(formData, "servings"),
   isFavorite: formData.get("isFavorite") === "on",
+  forBaby: formData.get("forBaby") === "on",
+  moment: (field(formData, "moment") || "meal") as "meal" | "snack",
+  portionSize: field(formData, "portionSize"),
+  portionUnit: field(formData, "portionUnit"),
 });
 
 export async function createRecipeAction(_prev: FormState, formData: FormData): Promise<FormState> {

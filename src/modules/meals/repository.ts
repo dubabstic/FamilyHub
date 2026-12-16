@@ -24,6 +24,10 @@ type RecipeValues = {
   prepMinutes: number | null;
   servings: number | null;
   isFavorite: boolean;
+  forBaby: boolean;
+  moment: "meal" | "snack";
+  portionSize: number | null;
+  portionUnit: string | null;
 };
 
 export async function insertRecipe(tx: Tx, householdId: string, values: RecipeValues) {

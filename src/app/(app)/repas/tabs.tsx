@@ -1,6 +1,6 @@
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 
-export function MealTabs({ active }: { active: "semaine" | "composer" | "recettes" }) {
+export function MealTabs({ active }: { active: "semaine" | "composer" | "recettes" | "batch" }) {
   return (
     <SegmentedTabs
       label="Repas"
@@ -9,6 +9,7 @@ export function MealTabs({ active }: { active: "semaine" | "composer" | "recette
         { key: "semaine", label: "Semaine", href: "/repas" },
         { key: "composer", label: "Composer", href: "/repas/composer" },
         { key: "recettes", label: "Recettes", href: "/repas/recettes" },
+        { key: "batch", label: "Batch", href: "/repas/batch" },
       ]}
     />
   );
