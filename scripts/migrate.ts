@@ -11,6 +11,12 @@ config({ path: ".env.local", quiet: true });
 config({ quiet: true });
 
 async function main() {
+  // Les prévisualisations Vercel (branches) partagent la base de production : elles ne migrent jamais.
+  // Seul le déploiement de production (fusion dans main) met la base à jour.
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
+    console.log(`Migrations ignorées (déploiement « ${process.env.VERCEL_ENV} »).`);
+    return;
+  }
   const url = process.env.DATABASE_URL_ADMIN;
   if (!url) throw new Error("DATABASE_URL_ADMIN manquant.");
   const pool = new Pool({ connectionString: url, max: 1 });
