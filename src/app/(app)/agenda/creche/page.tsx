@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw } from "@/components/icons";
 import Link from "next/link";
 import { ActionButton } from "@/components/ui/action-button";
 import { AutoRefresh } from "@/components/ui/auto-refresh";

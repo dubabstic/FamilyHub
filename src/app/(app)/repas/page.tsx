@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Plus, Shuffle, Utensils } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Shuffle, Utensils } from "@/components/icons";
 import Link from "next/link";
 import { ButtonLink, PageTitle } from "@/components/ui/form";
 import { PressLink } from "@/components/ui/press";

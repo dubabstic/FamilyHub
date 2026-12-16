@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button, Field, FormMessage } from "@/components/ui/form";

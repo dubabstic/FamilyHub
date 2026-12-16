@@ -1,5 +1,5 @@
-import type { LucideIcon } from "lucide-react";
-import { MapPin } from "lucide-react";
+import type { AppIcon } from "@/components/icons";
+import { MapPin } from "@/components/icons";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { AvatarStack } from "./avatar";
@@ -7,7 +7,7 @@ import { PressLink } from "./press";
 import { TONE_CLASSES, type Tone } from "./tones";
 
 /** Badge carré arrondi 40×40 : fond pastel + icône de la catégorie. */
-export function IconBadge({ icon: Icon, tone, size = "md" }: { icon: LucideIcon; tone: Tone; size?: "md" | "lg" }) {
+export function IconBadge({ icon: Icon, tone, size = "md" }: { icon: AppIcon; tone: Tone; size?: "md" | "lg" }) {
   return (
     <span
       className={cn(
@@ -34,7 +34,7 @@ export function EventCard({
   aside,
 }: {
   href?: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   tone: Tone;
   title: string;
   meta?: ReactNode;

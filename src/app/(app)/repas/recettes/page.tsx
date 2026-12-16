@@ -1,4 +1,4 @@
-import { ChevronRight, Clock, Plus, Star, Utensils } from "lucide-react";
+import { ChevronRight, Clock, Plus, Star, Utensils } from "@/components/icons";
 import Link from "next/link";
 import { ActionForm } from "@/components/ui/action-form";
 import { MEAL_STYLE } from "@/components/ui/category-style";

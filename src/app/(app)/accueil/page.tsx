@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronRight, Clock, Plus, ShoppingCart } from "lucide-react";
+import { CheckCircle2, ChevronRight, Clock, Plus, ShoppingCart } from "@/components/icons";
 import Link from "next/link";
 import { ActionForm } from "@/components/ui/action-form";
 import { AnimatedList } from "@/components/ui/animated-list";

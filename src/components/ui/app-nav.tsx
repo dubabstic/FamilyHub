@@ -5,13 +5,13 @@ import {
   CalendarDays,
   CheckCircle2,
   House,
-  type LucideIcon,
+  type AppIcon,
   Menu,
   ShoppingCart,
   Users,
   Utensils,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -19,7 +19,7 @@ import { type ReactNode, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Pill, PillGroup, PillLink } from "./sliding-pill";
 
-type NavItem = { href: string; label: string; icon: LucideIcon };
+type NavItem = { href: string; label: string; icon: AppIcon };
 
 const MAIN: NavItem[] = [
   { href: "/accueil", label: "Accueil", icon: House },
@@ -38,7 +38,7 @@ function isActive(pathname: string, href: string) {
 }
 
 /** Icône de la barre du bas, avec la pastille qui glisse derrière la rubrique active. */
-function NavIcon({ value, icon: Icon }: { value: string; icon: LucideIcon }) {
+function NavIcon({ value, icon: Icon }: { value: string; icon: AppIcon }) {
   return (
     <span className="relative isolate flex h-7 w-12 items-center justify-center">
       <Pill value={value} className="inset-0 rounded-full bg-accent-soft" />
