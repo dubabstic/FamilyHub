@@ -31,15 +31,18 @@ import {
   Check as PhCheck,
   CheckCircle as PhCheckCircle,
   Clock as PhClock,
+  CookingPot as PhCookingPot,
   Eye as PhEye,
   EyeSlash as PhEyeSlash,
   ForkKnife as PhForkKnife,
   Heartbeat as PhHeartbeat,
   House as PhHouse,
+  Lightbulb as PhLightbulb,
   List as PhList,
   Lock as PhLock,
   LockOpen as PhLockOpen,
   MapPin as PhMapPin,
+  Minus as PhMinus,
   PencilSimple as PhPencilSimple,
   Play as PhPlay,
   Plus as PhPlus,
@@ -49,8 +52,10 @@ import {
   ShoppingCartSimple as PhShoppingCartSimple,
   Shuffle as PhShuffle,
   SignOut as PhSignOut,
+  Snowflake as PhSnowflake,
   Sparkle as PhSparkle,
   Star as PhStar,
+  Thermometer as PhThermometer,
   Trash as PhTrash,
   User as PhUser,
   Users as PhUsers,
@@ -70,17 +75,20 @@ import {
   ChevronLeft as LChevronLeft,
   ChevronRight as LChevronRight,
   Clock as LClock,
+  CookingPot as LCookingPot,
   Download as LDownload,
   Eye as LEye,
   EyeOff as LEyeOff,
   FileText as LFileText,
   HeartPulse as LHeartPulse,
+  Lightbulb as LLightbulb,
   House as LHouse,
   Image as LImage,
   Lock as LLock,
   LockOpen as LLockOpen,
   LogOut as LLogOut,
   MapPin as LMapPin,
+  Minus as LMinus,
   Pencil as LPencil,
   Menu as LMenu,
   Play as LPlay,
@@ -92,8 +100,10 @@ import {
   ShieldCheck as LShieldCheck,
   ShoppingCart as LShoppingCart,
   Shuffle as LShuffle,
+  Snowflake as LSnowflake,
   Sparkles as LSparkles,
   Star as LStar,
+  Refrigerator as LRefrigerator,
   Trash2 as LTrash2,
   User as LUser,
   Users as LUsers,
@@ -178,3 +188,10 @@ export const User = pair(LUser, PhUser, "User");
 export const Users = pair(LUsers, PhUsers, "Users");
 export const Utensils = pair(LUtensils, PhForkKnife, "Utensils");
 export const X = pair(LX, PhX, "X", true);
+
+// Batch cooking : pot de préparation, frigo, congélateur, conseils, stepper « − ».
+export const CookingPot = pair(LCookingPot, PhCookingPot, "CookingPot");
+export const Fridge = pair(LRefrigerator, PhThermometer, "Fridge");
+export const Snowflake = pair(LSnowflake, PhSnowflake, "Snowflake");
+export const Lightbulb = pair(LLightbulb, PhLightbulb, "Lightbulb");
+export const Minus = pair(LMinus, PhMinus, "Minus", true);

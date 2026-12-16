@@ -215,3 +215,19 @@ export async function composeMeal(ctx: HouseholdContext, input: ComposedMealInpu
     return saveMealEntry(tx, ctx, id, values, data.childIds, data.foodIds);
   });
 }
+
+/** Recettes avec leurs ingrédients (calcul des portions dans une session de batch), recettes bébé d'abord. */
+export async function listRecipesWithIngredients(ctx: HouseholdContext) {
+  assertCan(ctx.role, "content.read");
+  return withHousehold(ctx, async (tx) => {
+    const recipes = await repo.listRecipes(tx, ctx.householdId);
+    const ingredients = await repo.listIngredients(
+      tx,
+      ctx.householdId,
+      recipes.map((r) => r.id),
+    );
+    return recipes
+      .map((r) => ({ ...r, ingredients: ingredients.filter((i) => i.recipeId === r.id) }))
+      .sort((a, b) => Number(b.forBaby) - Number(a.forBaby));
+  });
+}

@@ -9,3 +9,4 @@ export * from "@/modules/child-documents/schema";
 export * from "@/modules/meals/schema";
 export * from "@/modules/shopping/schema";
 export * from "@/modules/tasks/schema";
+export * from "@/modules/batch/schema";

@@ -8,6 +8,8 @@ import { assertCan } from "@/server/permissions";
 import * as repo from "./repository";
 import type { ShoppingCategory } from "./categories";
 import { guessCategory, itemKey, parseItemText } from "./parse";
+import { scaleIngredients } from "@/modules/batch/portions";
+import { z } from "zod";
 import type { Tx } from "@/server/db/tenant";
 import {
   generateSchema,
@@ -120,6 +122,63 @@ export async function clearChecked(ctx: HouseholdContext, listId: string) {
 }
 
 const normalize = (text: string | null) => (text ?? "").trim().toLowerCase();
+const portionCountSchema = z.number().int("Nombre de portions entier attendu.").min(1).max(100);
+
+type IngredientLine = { name: string; quantity: number | null; unit: string | null; category: string };
+
+/**
+ * Ajoute des ingrédients à une liste : les identiques (même nom, même unité) sont additionnés,
+ * et un article déjà présent et non coché n'est pas ajouté une seconde fois.
+ */
+async function mergeIntoList(tx: Tx, householdId: string, listId: string, lines: readonly IngredientLine[]) {
+  const merged = new Map<string, repo.ItemValues>();
+  for (const ingredient of lines) {
+    const key = `${itemKey(ingredient.name)}|${normalize(ingredient.unit)}`;
+    const existing = merged.get(key);
+    if (existing) {
+      existing.quantity =
+        existing.quantity !== null && ingredient.quantity !== null
+          ? Math.round((existing.quantity + ingredient.quantity) * 100) / 100
+          : null;
+    } else {
+      merged.set(key, {
+        name: ingredient.name,
+        quantity: ingredient.quantity,
+        unit: ingredient.unit,
+        category: ingredient.category,
+        fromMealPlan: true,
+      });
+    }
+  }
+  const current = await repo.listItems(tx, householdId, listId);
+  const alreadyThere = new Set(
+    current.filter((i) => !i.checkedAt).map((i) => `${itemKey(i.name)}|${normalize(i.unit)}`),
+  );
+  const toAdd = [...merged.entries()].filter(([key]) => !alreadyThere.has(key)).map(([, item]) => item);
+  await repo.insertItems(tx, householdId, listId, toAdd);
+  return { added: toAdd.length, skipped: merged.size - toAdd.length };
+}
+
+/**
+ * Ajoute à la liste les ingrédients d'une recette pour `portions` portions (calculateur, batch cooking).
+ * Les quantités sont multipliées par portions ÷ portions de la recette.
+ */
+export async function addRecipeToList(ctx: HouseholdContext, listId: string, recipeId: string, portions: number) {
+  assertCan(ctx.role, "content.write");
+  const id = idSchema.parse(listId);
+  const rid = idSchema.parse(recipeId);
+  const count = portionCountSchema.parse(portions);
+  return withHousehold(ctx, async (tx) => addRecipeToListTx(tx, ctx.householdId, id, rid, count));
+}
+
+/** Même chose, dans une transaction déjà ouverte (nouvelle session de batch cooking). */
+export async function addRecipeToListTx(tx: Tx, householdId: string, listId: string, recipeId: string, portions: number) {
+  if (!(await repo.findList(tx, householdId, listId))) throw notFound("Liste introuvable.");
+  const recipe = await mealsRepo.findRecipe(tx, householdId, recipeId);
+  if (!recipe) throw notFound("Recette introuvable.");
+  const ingredients = scaleIngredients(await mealsRepo.listIngredients(tx, householdId, [recipeId]), recipe.servings, portions);
+  return mergeIntoList(tx, householdId, listId, ingredients);
+}
 
 /**
  * Ajoute à la liste les ingrédients des repas planifiés sur la période (recettes et repas composés).
@@ -151,32 +210,7 @@ export async function generateFromMealPlan(
       category: food.category,
     }));
 
-    const merged = new Map<string, repo.ItemValues>();
-    for (const ingredient of [...ingredients, ...foods]) {
-      const key = `${itemKey(ingredient.name)}|${normalize(ingredient.unit)}`;
-      const existing = merged.get(key);
-      if (existing) {
-        existing.quantity =
-          existing.quantity !== null && ingredient.quantity !== null
-            ? Math.round((existing.quantity + ingredient.quantity) * 100) / 100
-            : null;
-      } else {
-        merged.set(key, {
-          name: ingredient.name,
-          quantity: ingredient.quantity,
-          unit: ingredient.unit,
-          category: ingredient.category,
-          fromMealPlan: true,
-        });
-      }
-    }
-
-    const current = await repo.listItems(tx, ctx.householdId, id);
-    const alreadyThere = new Set(
-      current.filter((i) => !i.checkedAt).map((i) => `${itemKey(i.name)}|${normalize(i.unit)}`),
-    );
-    const toAdd = [...merged.entries()].filter(([key]) => !alreadyThere.has(key)).map(([, item]) => item);
-    await repo.insertItems(tx, ctx.householdId, id, toAdd);
-    return { added: toAdd.length, skipped: merged.size - toAdd.length, meals: entries.length };
+    const { added, skipped } = await mergeIntoList(tx, ctx.householdId, id, [...ingredients, ...foods]);
+    return { added, skipped, meals: entries.length };
   });
 }

@@ -4,6 +4,7 @@ import { CATEGORY_VALUES } from "@/modules/shopping/categories";
 import { FOOD_GROUPS } from "./foods";
 
 export const MEAL_SLOTS = ["breakfast", "lunch", "snack", "dinner"] as const;
+export const MEAL_MOMENTS = ["meal", "snack"] as const;
 
 /** Valeur de la case « Adultes », envoyée avec les enfants dans le champ « Pour ». */
 export const ADULTS_VALUE = "adultes";
@@ -18,6 +19,10 @@ export const recipeSchema = z.object({
   prepMinutes: optionalNumber({ min: 0, max: 1440, integer: true }),
   servings: optionalNumber({ min: 1, max: 50, integer: true }),
   isFavorite: z.boolean().default(false),
+  forBaby: z.boolean().default(false),
+  moment: z.enum(MEAL_MOMENTS, "Choisissez Repas ou Goûter.").default("meal"),
+  portionSize: optionalNumber({ min: 0.1, max: 5000 }),
+  portionUnit: optionalText(20),
 });
 export type RecipeInput = z.input<typeof recipeSchema>;
 
