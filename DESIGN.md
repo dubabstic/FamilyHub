@@ -77,3 +77,40 @@ Pour ne pas « inventer de fausses fonctionnalités » :
 - **Shadcn UI non utilisé** : composants écrits directement en Tailwind, pour limiter les dépendances.
 - Seule valeur de couleur hors CSS : `themeColor` dans `app/layout.tsx` (exigé par Next.js en texte).
 - Captures de l'interface : `docs/captures/`.
+
+## V1 / V2 (refonte en cours)
+
+- La V1 est sauvegardée telle quelle sur la branche `backup/design-v1`.
+- Réglage « Apparence » dans la page Famille : Actuel (V1) / Nouveau (V2). Mémorisé sur l'appareil
+  (`localStorage`, clé `familyhub:ui-version`), sans rien en base. V1 par défaut.
+- La version est posée sur `<html data-ui-version="v1|v2">` avant l'affichage (script de `app/layout.tsx`),
+  sans « flash » au chargement. Les styles V2 se limitent à `[data-ui-version="v2"]` ; les composants
+  peuvent lire la version avec `useUiVersion()` (`components/ui/ui-version.tsx`).
+- Basculer sur V1 restaure l'interface actuelle à 100 % : rien de la V1 n'est modifié.
+
+### Étape 2 (fondations V2)
+
+- Jetons V2 dans `globals.css`, bloc `[data-ui-version="v2"]` : mêmes noms, nouvelles valeurs (canvas `#FAF7F2`,
+  prune `#261935`, corail `#F46A47`, pastilles plus contrastées, ombre `0 8px 24px -6px`), titres 32 px ExtraBold.
+  Nouvelles tailles `text-display` (40 px) et `text-eyebrow` (11 px). Variante Tailwind `v2:` pour le reste.
+- `components/ui-v2/` : `FamilyHubLogo` (logo « Galets », vertical avec « La maison en harmonie », horizontal, symbole),
+  `OrganicPatternBg` (motif « Prune doux » 7 %, `public/motif/motif-prune.svg`), `V1Only` / `V2Only`.
+- Écart volontaire : logo Galets et motif à 7 % choisis par Simon (le brief V2 décrivait un autre logo et 3,5 %).
+
+### Étape 3 (éléments communs en V2, classes `v2:` uniquement)
+
+- `Avatar` : anneau 2,5 px ; `FamilyBar` : avatars 52 px. `WeekStrip` : jours en micro-labels, numéros 18 px gras.
+- `EventCard` : barre de couleur de la catégorie à gauche, badge 46 px, heure en gras. `Card` : `rounded-3xl`, plus aérée.
+- `PageTitle` : icône masquée (le grand titre suffit). Barre du bas et menu latéral translucides ; rubrique active
+  du menu latéral sur fond prune.
+
+### Étape 4 (écrans en V2)
+
+- Connexion : champs 48 px sur fond blanc, libellés nets, bouton avec flèche, carte flottante.
+- Accueil : en-tête avec dégradé et motif corail en filigrane, « Foyer … » en micro-label, badges de rôle
+  sous les avatars, carte du jour avec gros chiffre corail, mini-cartes Courses (%) et Tâches.
+- Agenda, Repas, Tâches, Enfants, Famille : micro-label au-dessus du titre (`PageTitle eyebrow`).
+- Repas : jour vertical (micro-label + 24 px), badge Dîner / Déjeuner. Courses : anneau épais, barre en
+  10 segments, rayons en micro-labels, cases 24 px. Tâches : chiffres À faire / En cours.
+- Fiche enfant : carte héros prune (avatar 72 px, âge en badge) + grille bento (anniversaire, infos clés, suivi, notes).
+  Taille, poids et crèche ne sont pas enregistrés : pas affichés. Famille : rôles en badges colorés, invitation sur fond chaud.

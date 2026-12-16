@@ -58,7 +58,7 @@ export function WeekPlan({
               layout="position"
               transition={SPRING}
               className={cn(
-                "flex flex-col gap-3 rounded-2xl border p-3 shadow-card",
+                "flex flex-col gap-3 rounded-2xl border p-3 shadow-card v2:rounded-3xl v2:p-4",
                 day.isToday ? "border-accent/30 bg-accent-soft" : "border-line bg-surface",
               )}
             >
@@ -159,11 +159,21 @@ export function WeekPlan({
 function DayButton({ day, isOpen, onClick }: { day: Day; isOpen: boolean; onClick?: () => void }) {
   const content = (
     <>
-      <span className={cn("text-badge font-medium", day.isToday ? "text-accent" : "text-ink-soft")}>{day.weekday}</span>
-      <span className="font-heading text-lg font-bold text-ink">{day.number}</span>
+      <span
+        className={cn(
+          "text-badge font-medium v2:text-eyebrow v2:font-bold v2:tracking-[0.08em] v2:uppercase",
+          day.isToday ? "text-accent" : "text-ink-soft",
+        )}
+      >
+        {day.weekday}
+      </span>
+      <span className="font-heading text-lg font-bold text-ink tabular-nums v2:text-2xl v2:font-extrabold v2:tracking-tight">
+        {day.number}
+      </span>
     </>
   );
-  const className = "flex w-11 shrink-0 flex-col items-center pt-1.5";
+  // V2 : badge jour vertical structuré, séparé du contenu par un filet.
+  const className = "flex w-11 shrink-0 flex-col items-center pt-1.5 v2:w-12 v2:border-r v2:border-line v2:pr-3 v2:box-content";
   if (!onClick) return <div className={className}>{content}</div>;
   return (
     <button type="button" aria-expanded={isOpen} aria-label={day.name} onClick={onClick} className={className}>
@@ -190,7 +200,9 @@ function MealSummary({ meal, linked = false }: { meal: PlannedMeal; linked?: boo
           <span className="text-h3 font-semibold text-ink">{meal.label}</span>
         )}
         <span className="flex flex-wrap items-center gap-1.5">
-          <span className="text-meta text-ink-soft">{MEAL_SLOT_LABELS[meal.slot]}</span>
+          <span className="text-meta text-ink-soft v2:rounded-full v2:bg-meals-soft v2:px-2 v2:py-0.5 v2:text-badge v2:font-bold v2:tracking-[0.04em] v2:text-meals v2:uppercase">
+            {MEAL_SLOT_LABELS[meal.slot]}
+          </span>
           {meal.children.map((c) => (
             <span key={c.id} className="rounded-full bg-kids-soft px-2 py-0.5 text-badge font-medium text-kids">
               {c.name}

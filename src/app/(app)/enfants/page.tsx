@@ -27,7 +27,9 @@ export default async function ChildrenPage({ searchParams }: PageProps<"/enfants
 
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
-      <PageTitle icon={<Baby size={24} aria-hidden />}>Mes enfants</PageTitle>
+      <PageTitle eyebrow={`Foyer ${ctx.householdName}`} icon={<Baby size={24} aria-hidden />}>
+        Mes enfants
+      </PageTitle>
       {children.length === 0 ? (
         <Card>
           <Empty illustration={<HomeIllustration />}>Ajoutez votre premier enfant pour suivre ses infos importantes.</Empty>
@@ -42,11 +44,11 @@ export default async function ChildrenPage({ searchParams }: PageProps<"/enfants
               <li key={kid.id}>
                 <Link
                   href={`/enfants/${kid.id}`}
-                  className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card hover:border-accent/40"
+                  className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card hover:border-accent/40 v2:rounded-3xl v2:p-5"
                 >
-                  <Avatar id={kid.id} name={kid.firstName} size="lg" decorative />
+                  <Avatar id={kid.id} name={kid.firstName} size="lg" decorative className="v2:h-[72px] v2:w-[72px] v2:text-xl" />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="text-h2 font-semibold text-ink">{kid.firstName}</span>
+                    <span className="text-h2 font-semibold text-ink v2:font-heading v2:text-2xl v2:font-extrabold v2:tracking-tight">{kid.firstName}</span>
                     <span className="text-meta text-ink-soft">{formatAge(kid.birthDate, today)}</span>
                     {kinds.length > 0 ? (
                       <span className="flex flex-wrap gap-1.5 pt-0.5">

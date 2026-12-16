@@ -3,7 +3,8 @@ import { cn } from "@/lib/cn";
 import { Avatar } from "./avatar";
 import { PressLink } from "./press";
 
-export type FamilyPerson = { id: string; name: string };
+/** `badge` : petit rôle affiché sous le prénom en V2 (Parent, Enfant…). */
+export type FamilyPerson = { id: string; name: string; badge?: string };
 
 /**
  * Barre des membres du foyer (parents et enfants).
@@ -34,11 +35,21 @@ export function FamilyBar({
               id={person.id}
               name={person.name}
               decorative
-              className={cn(active && "-translate-y-0.5 ring-accent shadow-accent")}
+              className={cn("v2:h-13 v2:w-13 v2:text-sm", active && "-translate-y-0.5 ring-accent shadow-accent")}
             />
-            <span className={cn("max-w-14 truncate text-badge font-medium", active ? "text-accent" : label)}>
+            <span className={cn("max-w-14 truncate text-badge font-medium v2:font-semibold", active ? "text-accent" : label)}>
               {person.name.split(" ")[0]}
             </span>
+            {person.badge ? (
+              <span
+                className={cn(
+                  "-mt-1 hidden rounded-full px-1.5 py-px text-[0.5625rem] font-bold tracking-[0.06em] uppercase v2:inline",
+                  onDark ? "bg-on-accent/12 text-on-accent/80" : "bg-muted text-ink-soft",
+                )}
+              >
+                {person.badge}
+              </span>
+            ) : null}
           </>
         );
         return hrefFor ? (
@@ -61,7 +72,7 @@ export function FamilyBar({
         <PressLink href={addHref} className="flex shrink-0 flex-col items-center gap-1.5">
           <span
             className={cn(
-              "inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed",
+              "inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed v2:h-13 v2:w-13",
               onDark ? "border-on-accent/40 text-on-accent" : "border-line bg-surface text-ink-soft",
             )}
           >

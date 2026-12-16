@@ -43,11 +43,11 @@ export function ItemCheckbox({
           initial={false}
           animate={{ scale: shown ? [0.85, 1.05, 1] : 1 }}
           transition={TICK}
-          className="relative flex h-[22px] w-[22px] shrink-0 items-center justify-center"
+          className="relative flex h-[22px] w-[22px] shrink-0 items-center justify-center v2:h-6 v2:w-6"
         >
           <input
             type="checkbox"
-            className="peer h-[22px] w-[22px] cursor-pointer appearance-none rounded-full border-2 border-ink-faint/60 bg-surface transition-colors checked:border-health checked:bg-health"
+            className="peer h-[22px] w-[22px] cursor-pointer appearance-none rounded-full border-2 border-ink-faint/60 bg-surface transition-colors checked:border-health checked:bg-health v2:h-6 v2:w-6 v2:rounded-lg"
             checked={shown}
             onChange={(event) => event.currentTarget.form?.requestSubmit()}
           />

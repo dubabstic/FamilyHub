@@ -35,6 +35,7 @@ export default async function MealsPage({ searchParams }: PageProps<"/repas">) {
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
       <PageTitle
+        eyebrow="Menus de la semaine"
         icon={<Utensils size={24} aria-hidden />}
         aside={
           canWrite ? (

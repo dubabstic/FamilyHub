@@ -7,6 +7,7 @@ import { ENTRY_STYLE } from "@/components/ui/category-style";
 import { IconBadge } from "@/components/ui/event-card";
 import { Card, DangerRow, Disclosure, Empty, Field, PageTitle, RowList, TextArea } from "@/components/ui/form";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { V1Only, V2Only } from "@/components/ui-v2/version-only";
 import { formatAge, formatDay, todayIn } from "@/lib/dates";
 import { addEntryAction, deleteChildAction, deleteEntryAction, updateChildAction } from "@/modules/children/actions";
 import { CHILD_FIELD_LABELS } from "@/modules/children/labels";
@@ -44,6 +45,38 @@ export default async function ChildPage({ params, searchParams }: PageProps<"/en
     <div className="flex w-full max-w-2xl flex-col gap-5">
       <PageTitle back={{ href: "/enfants", label: "Mes enfants" }}>{kid.firstName}</PageTitle>
 
+      <V2Only>
+        {/* V2 : carte héros de l'enfant + grille bento des infos */}
+        <section className="flex flex-col gap-4 rounded-3xl bg-plum p-5 text-on-accent shadow-card">
+          <div className="flex items-center gap-4">
+            <Avatar id={kid.id} name={kid.firstName} decorative className="h-[72px] w-[72px] text-xl" />
+            <div className="flex min-w-0 flex-col items-start gap-1.5">
+              <span className="text-eyebrow font-bold tracking-[0.08em] text-on-accent/60 uppercase">Fiche enfant</span>
+              <span className="font-heading text-[1.75rem] leading-none font-extrabold tracking-tight">{kid.firstName}</span>
+              <span className="rounded-full bg-kids-soft px-2.5 py-0.5 text-badge font-bold text-kids">
+                {formatAge(kid.birthDate, new Date(`${today}T12:00:00`))}
+              </span>
+            </div>
+          </div>
+          {kid.notes ? <p className="text-sm whitespace-pre-line text-on-accent/85">{kid.notes}</p> : null}
+        </section>
+        <div className="grid grid-cols-2 gap-3">
+          {[
+            { label: "Anniversaire", value: formatDay(kid.birthDate) },
+            ...(Object.keys(TABS) as TabKey[]).map((key) => ({
+              label: TABS[key].label === "Infos" ? "Infos clés" : TABS[key].label,
+              value: String(entries.filter((e) => e.kind === TABS[key].kind).length),
+            })),
+          ].map((item) => (
+            <div key={item.label} className="flex flex-col gap-1.5 rounded-3xl border border-line bg-surface p-4 shadow-card">
+              <span className="text-eyebrow font-bold tracking-[0.08em] text-ink-faint uppercase">{item.label}</span>
+              <span className="font-heading text-xl font-extrabold tracking-tight text-ink tabular-nums">{item.value}</span>
+            </div>
+          ))}
+        </div>
+      </V2Only>
+
+      <V1Only>
       <Card>
         <div className="flex items-center gap-4">
           <Avatar id={kid.id} name={kid.firstName} size="lg" decorative />
@@ -58,6 +91,7 @@ export default async function ChildPage({ params, searchParams }: PageProps<"/en
         </div>
         {kid.notes ? <p className="text-sm whitespace-pre-line text-ink">{kid.notes}</p> : null}
       </Card>
+      </V1Only>
 
       <SegmentedTabs
         label="Fiche de l'enfant"

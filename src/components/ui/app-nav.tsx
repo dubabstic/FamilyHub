@@ -92,7 +92,7 @@ export function BottomNav({ footer }: { footer: ReactNode }) {
       <motion.nav
         layoutRoot
         aria-label="Navigation principale"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] v2:bg-surface/90 v2:backdrop-blur-md"
       >
         <ul className="mx-auto grid h-16 max-w-lg grid-cols-5">
           <PillGroup id="barre-du-bas" active={activeItem}>
@@ -101,7 +101,7 @@ export function BottomNav({ footer }: { footer: ReactNode }) {
                 <PillLink
                   value={item.href}
                   href={item.href}
-                  className="flex h-full flex-col items-center justify-center gap-1 text-badge font-medium text-ink-faint transition-colors not-data-active:hover:text-ink-soft data-active:text-accent"
+                  className="flex h-full flex-col items-center justify-center gap-1 text-badge font-medium text-ink-faint transition-colors not-data-active:hover:text-ink-soft data-active:text-accent v2:data-active:font-bold"
                 >
                   <NavIcon value={item.href} icon={item.icon} />
                   {item.label}
@@ -134,7 +134,7 @@ export function BottomNav({ footer }: { footer: ReactNode }) {
 export function SidebarNav({ header, footer }: { header: ReactNode; footer: ReactNode }) {
   const pathname = usePathname();
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface lg:flex">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface lg:flex v2:bg-surface/90 v2:backdrop-blur-md">
       <div className="flex flex-col gap-5 p-5">{header}</div>
       <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-1 px-3">
         {[...MAIN, ...MORE].map((item) => {
@@ -146,7 +146,9 @@ export function SidebarNav({ header, footer }: { header: ReactNode; footer: Reac
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors",
-                active ? "bg-accent-soft text-accent" : "text-ink-soft hover:bg-muted hover:text-ink",
+                active
+                  ? "bg-accent-soft text-accent v2:bg-plum v2:text-on-accent"
+                  : "text-ink-soft hover:bg-muted hover:text-ink",
               )}
             >
               <item.icon size={20} strokeWidth={active ? 2.4 : 1.9} aria-hidden />
