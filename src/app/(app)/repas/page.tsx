@@ -35,7 +35,7 @@ export default async function MealsPage({ searchParams }: PageProps<"/repas">) {
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
       <PageTitle
-        eyebrow="Menus de la semaine"
+        eyebrow="Repas de la famille"
         icon={<Utensils size={24} aria-hidden />}
         aside={
           canWrite ? (
@@ -46,7 +46,10 @@ export default async function MealsPage({ searchParams }: PageProps<"/repas">) {
             >
               <Plus size={20} aria-hidden />
             </PressLink>
-          ) : null
+          ) : (
+            // Même hauteur d'en-tête sur les 3 onglets Repas : le titre ne saute pas.
+            <span aria-hidden className="h-10 w-10" />
+          )
         }
       >
         Repas
