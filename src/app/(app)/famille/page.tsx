@@ -2,9 +2,7 @@ import { Users } from "@/components/icons";
 import { ActionButton } from "@/components/ui/action-button";
 import { Avatar } from "@/components/ui/avatar";
 import { Card, PageTitle, RowList } from "@/components/ui/form";
-import { UiVersionSwitch } from "@/components/ui/ui-version";
 import { HomeColorPicker } from "@/components/ui-v2/home-color-picker";
-import { V2Only } from "@/components/ui-v2/version-only";
 import { formatDate } from "@/lib/dates";
 import {
   removeMemberAction,
@@ -97,15 +95,9 @@ export default async function FamilyPage() {
         </Card>
       ) : null}
 
-      <Card title="Apparence">
-        <UiVersionSwitch />
+      <Card title="Couleur de l'accueil">
+        <HomeColorPicker current={ctx.homeColor} canEdit={can(ctx.role, "household.update")} />
       </Card>
-
-      <V2Only>
-        <Card title="Couleur de l'accueil">
-          <HomeColorPicker current={ctx.homeColor} canEdit={can(ctx.role, "household.update")} />
-        </Card>
-      </V2Only>
     </div>
   );
 }

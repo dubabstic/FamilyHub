@@ -1,15 +1,16 @@
 import type { EventType } from "./schema";
 
 export const EVENT_TYPE_LABELS: Record<EventType, string> = {
-  family: "Familial",
-  personal: "Personnel",
+  activity: "Activité des enfants",
+  outing: "Sortie des adultes",
+  family: "En famille",
   medical: "Médical",
-  activity: "Activité",
+  personal: "Personnel",
 };
 
 export const EVENT_FIELD_LABELS = {
   title: "Titre",
-  type: "Type",
+  type: "Catégorie",
   startDate: "Date",
   startTime: "Heure de début",
   endDate: "Date de fin",
