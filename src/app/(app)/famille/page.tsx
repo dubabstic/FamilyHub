@@ -9,7 +9,9 @@ import {
   revokeInvitationAction,
 } from "@/modules/households/actions";
 import { listMembers, listOpenInvitations } from "@/modules/households/service";
-import { getHouseholdContext } from "@/server/context";
+import Link from "next/link";
+import { isAdminEmail } from "@/modules/admin/service";
+import { getHouseholdContext, getSessionUser } from "@/server/context";
 import { can } from "@/server/permissions";
 import { InviteForm } from "./invite-form";
 import { RenameHouseholdForm } from "./rename-form";
@@ -30,6 +32,7 @@ export default async function FamilyPage() {
     canManage ? listOpenInvitations(ctx) : Promise.resolve([]),
   ]);
   const now = new Date();
+  const isAdmin = isAdminEmail((await getSessionUser())?.email);
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-5">
@@ -98,6 +101,11 @@ export default async function FamilyPage() {
       <Card title="Couleur de l'accueil">
         <HomeColorPicker current={ctx.homeColor} canEdit={can(ctx.role, "household.update")} />
       </Card>
+      {isAdmin ? (
+        <Link href="/admin" className="self-start text-meta font-medium text-ink-soft underline hover:text-ink">
+          Page Admin (visible par toi seul)
+        </Link>
+      ) : null}
     </div>
   );
 }
