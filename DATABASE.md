@@ -58,6 +58,8 @@ composites `(household_id, …)` : un lien entre deux foyers est impossible.
 | Courses | `shopping_item` | list_id, name, quantity, unit, category, from_meal_plan, checked_at, checked_by_member_id | |
 | Tâches | `task` | title, description, status (`todo`/`in_progress`/`done`), priority (`low`/`normal`/`high`), due_on, assignee_member_id, completed_at, series_id | |
 | Tâches | `task_series` | title, rule (RRULE), priority, assignee_member_id, next_occurrence_on, active | prête pour la récurrence ; pas encore d'écran |
+| Enfants | `child_document` | child_id, title, category (`identity`/`health`/`insurance`/`school`/`other`), mime_type, size_bytes, expires_on, uploaded_by_member_id, key_version, iv, content | fichier **chiffré** (AES-256-GCM, clé hors base) ; supprimé avec l'enfant |
+| Enfants | `child_document_access` | child_id, document_title, action (`upload`/`view`/`download`/`delete`), member_id, at | journal ; `familyhub_app` n'a ni UPDATE ni DELETE dessus |
 
 Rayons des courses : liste fixe dans `src/modules/shopping/categories.ts`.
 

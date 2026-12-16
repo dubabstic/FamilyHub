@@ -63,6 +63,7 @@ Rôles fixes par foyer, définis dans `src/server/permissions.ts` (pas en base) 
 | Modifier le contenu | oui | oui | non |
 | Inviter / retirer des membres | oui | non | non |
 | Renommer le foyer | oui | non | non |
+| Documents privés des enfants (voir, ajouter, supprimer) | oui | oui | non |
 
 Le propriétaire ne peut pas être retiré, ni se retirer lui-même. Les droits sont vérifiés dans les
 services (pas seulement en masquant des boutons) : `tests/integration/permissions-matrix.test.ts` le contrôle.
@@ -76,6 +77,23 @@ services (pas seulement en masquant des boutons) : `tests/integration/permission
   Revers connu : quelqu'un qui connaît l'email d'un parent peut bloquer sa connexion 15 minutes.
 - **En-têtes de sécurité** (`next.config.ts`) : interdiction d'afficher l'app dans un cadre, `Referrer-Policy:
   same-origin` (un lien d'invitation n'est jamais transmis à un autre site), `nosniff`.
+
+## Documents privés des enfants
+
+Carte ISI+, vignettes de mutuelle, carnet de vaccins… (`src/modules/child-documents/`).
+
+- Fichiers rangés dans la base (table `child_document`), **chiffrés** en AES-256-GCM par l'app avant
+  d'y entrer. Clé : variable `DOCUMENTS_KEY`, hors de la base. Le foyer et l'id du document sont liés
+  au chiffré : une copie vers une autre ligne ou un autre foyer est illisible.
+- Aucune adresse publique : le fichier ne sort que par `/enfants/[id]/documents/[docId]/fichier`, après
+  contrôle de la session, du foyer (RLS), du rôle (parents seulement) et du « coffre » ouvert.
+- Coffre : même connecté, il faut retaper son mot de passe (cookie signé, lié à la session, 10 minutes).
+  5 essais par quart d'heure au maximum.
+- Contrôle du vrai type (JPEG, PNG, PDF ; 10 Mo max.). Les photos sont réduites et redessinées dans le
+  navigateur, et le serveur retire encore les blocs EXIF / texte (GPS, modèle du téléphone).
+- Journal `child_document_access` (ajout, ouverture, téléchargement, suppression) : l'application ne
+  peut ni le modifier ni l'effacer. Réponses `no-store` : rien dans les caches.
+- « Téléphone perdu » : bouton qui déconnecte tous les autres appareils.
 
 ## Invitations
 

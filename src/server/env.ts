@@ -11,6 +11,14 @@ const envSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET doit faire au moins 32 caractères."),
   // Adresse publique. Sur Vercel, déduite automatiquement de l'adresse de production si absente.
   BETTER_AUTH_URL: z.url(),
+  // Clé de chiffrement des documents des enfants : 32 octets en base64 (openssl rand -base64 32).
+  // Facultative : sans elle, l'app fonctionne mais la partie Documents reste désactivée.
+  DOCUMENTS_KEY: z
+    .string()
+    .trim()
+    .refine((value) => Buffer.from(value, "base64").length === 32, "DOCUMENTS_KEY doit faire 32 octets en base64.")
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 

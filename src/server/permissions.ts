@@ -11,6 +11,9 @@ const PERMISSIONS = {
   "members.remove": ["owner"],
   "content.read": ["owner", "parent", "caregiver"],
   "content.write": ["owner", "parent"],
+  // Documents privés des enfants (carte ISI+, mutuelle…) : parents uniquement, jamais les accompagnants.
+  "documents.read": ["owner", "parent"],
+  "documents.write": ["owner", "parent"],
 } as const satisfies Record<string, readonly HouseholdRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
