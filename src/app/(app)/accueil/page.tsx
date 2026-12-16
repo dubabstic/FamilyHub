@@ -276,20 +276,23 @@ export default async function HomePage() {
       </div>
 
       {canWrite ? (
-        <SheetButton
-          title="Nouvel événement"
-          label="Ajouter un événement"
-          trigger={<Plus size={24} aria-hidden />}
-          className="fixed right-5 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-accent text-on-accent shadow-accent hover:bg-accent-hover lg:right-10 lg:bottom-10"
-        >
-          <ActionForm action={createEventAction} submitLabel="Créer l'événement" labels={EVENT_FIELD_LABELS}>
-            <EventFields
-              defaults={{ startDate: today }}
-              members={members.map((m) => ({ value: m.id, label: m.displayName }))}
-              kids={kids.map((k) => ({ value: k.id, label: k.firstName }))}
-            />
-          </ActionForm>
-        </SheetButton>
+        // Bouton collé en bas de la zone qui défile (sticky), pas à l'écran (fixed) : voir (app)/layout.tsx.
+        <div className="pointer-events-none sticky bottom-4 z-20 h-0 lg:bottom-10">
+          <SheetButton
+            title="Nouvel événement"
+            label="Ajouter un événement"
+            trigger={<Plus size={24} aria-hidden />}
+            className="pointer-events-auto absolute right-0 bottom-0 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-accent text-on-accent shadow-accent hover:bg-accent-hover"
+          >
+            <ActionForm action={createEventAction} submitLabel="Créer l'événement" labels={EVENT_FIELD_LABELS}>
+              <EventFields
+                defaults={{ startDate: today }}
+                members={members.map((m) => ({ value: m.id, label: m.displayName }))}
+                kids={kids.map((k) => ({ value: k.id, label: k.firstName }))}
+              />
+            </ActionForm>
+          </SheetButton>
+        </div>
       ) : null}
     </>
   );

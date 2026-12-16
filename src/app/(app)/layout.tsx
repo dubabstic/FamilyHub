@@ -23,7 +23,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   );
 
   return (
-    <div data-home-color={ctx.homeColor} className="flex min-h-full flex-col">
+    // Coque d'app : la page ne défile pas, seule la zone centrale défile et la barre du bas est
+    // posée en bas, sans position fixed. Sur iPhone (iOS 26), après la fermeture du clavier, Safari
+    // laisse les éléments « fixed » décalés vers le haut : la barre se retrouvait au milieu de l'écran.
+    <div data-home-color={ctx.homeColor} data-app-shell className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <SidebarNav
         header={
           <>
@@ -45,12 +48,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         }
         footer={signOut}
       />
-      <BottomNav footer={signOut} />
-      <div className="flex flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10 lg:pl-60">
-        <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-5 pt-6 lg:px-10 lg:pt-10">
-          {children}
-        </main>
+      <div id="app-scroll" className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+        <div className="flex flex-1 flex-col pb-8 lg:pb-10 lg:pl-60">
+          <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-5 pt-6 lg:px-10 lg:pt-10">
+            {children}
+          </main>
+        </div>
       </div>
+      <BottomNav footer={signOut} />
     </div>
   );
 }

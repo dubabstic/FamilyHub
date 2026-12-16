@@ -58,7 +58,7 @@ export function BottomNav({ footer }: { footer: ReactNode }) {
   const activeItem = MAIN.find((item) => isActive(pathname, item.href))?.href ?? (moreActive ? "plus" : "");
 
   return (
-    <div className="lg:hidden">
+    <div className="relative shrink-0 lg:hidden">
       {open ? (
         <>
           <button
@@ -69,7 +69,7 @@ export function BottomNav({ footer }: { footer: ReactNode }) {
           />
           <div
             id="menu-plus"
-            className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex flex-col gap-1 rounded-2xl border border-line bg-surface p-2 shadow-card"
+            className="absolute inset-x-3 bottom-full z-40 mb-2 flex flex-col gap-1 rounded-2xl border border-line bg-surface p-2 shadow-card"
           >
             {MORE.map((item) => (
               <Link
@@ -88,11 +88,11 @@ export function BottomNav({ footer }: { footer: ReactNode }) {
           </div>
         </>
       ) : null}
-      {/* layoutRoot : barre fixe, la pastille ne doit pas tenir compte du défilement de la page. */}
+      {/* layoutRoot : la barre ne défile pas, la pastille ne doit pas tenir compte du défilement de la page. */}
       <motion.nav
         layoutRoot
         aria-label="Navigation principale"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] v2:bg-surface/90 v2:backdrop-blur-md"
+        className="relative z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] v2:bg-surface/90 v2:backdrop-blur-md"
       >
         <ul className="mx-auto grid h-16 max-w-lg grid-cols-5">
           <PillGroup id="barre-du-bas" active={activeItem}>
