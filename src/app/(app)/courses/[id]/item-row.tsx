@@ -12,12 +12,15 @@ import { toggleItemAction } from "@/modules/shopping/actions";
 export function ItemCheckbox({
   id,
   checked,
-  label,
+  quantity,
+  name,
   detail,
 }: {
   id: string;
   checked: boolean;
-  label: string;
+  /** « 2 », « 500 g » : affiché en gras devant le nom. */
+  quantity: string;
+  name: string;
   detail?: string;
 }) {
   const [shown, setShown] = useOptimistic(checked);
@@ -38,7 +41,7 @@ export function ItemCheckbox({
       className="flex min-w-0 flex-1 flex-col"
     >
       <input type="hidden" name="id" value={`${id}:${checked ? 0 : 1}`} />
-      <label className="flex min-h-11 cursor-pointer items-center gap-3">
+      <label className="flex min-h-10 cursor-pointer items-center gap-3">
         <motion.span
           initial={false}
           animate={{ scale: shown ? [0.85, 1.05, 1] : 1 }}
@@ -58,10 +61,11 @@ export function ItemCheckbox({
             aria-hidden
           />
         </motion.span>
-        <span className="flex min-w-0 flex-col">
-          <span className={cn("text-sm font-medium", shown ? "text-ink-faint line-through" : "text-ink")}>{label}</span>
-          {detail ? <span className="text-meta text-ink-faint">{detail}</span> : null}
+        <span className={cn("min-w-0 flex-1 truncate text-sm", shown ? "text-ink-faint line-through" : "text-ink")}>
+          {quantity ? <span className="font-semibold tabular-nums">{quantity} </span> : null}
+          <span className="font-medium">{name}</span>
         </span>
+        {detail ? <span className="shrink-0 text-meta text-ink-faint">{detail}</span> : null}
       </label>
       <FormMessage state={state} />
     </form>

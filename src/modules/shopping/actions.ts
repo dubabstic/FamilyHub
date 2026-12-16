@@ -6,7 +6,7 @@ import { field } from "@/lib/validation";
 import { type ActionResult, runAction } from "@/server/action";
 import { getHouseholdContext } from "@/server/context";
 import * as service from "./service";
-import type { ItemInput } from "./validation";
+import type { ItemEditInput } from "./validation";
 
 type FormState<T = undefined> = ActionResult<T> | null;
 
@@ -34,16 +34,22 @@ export async function deleteListAction(_prev: FormState, formData: FormData): Pr
 export async function addItemAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const listId = field(formData, "listId");
   const result = await runAction(async () => {
-    await service.addItem(await getHouseholdContext(), listId, {
-      name: field(formData, "name"),
-      quantity: field(formData, "quantity"),
-      unit: field(formData, "unit"),
-      category: field(formData, "category") as ItemInput["category"],
-    });
+    await service.addItem(await getHouseholdContext(), listId, { text: field(formData, "text") });
     return undefined;
   });
   if (result.ok) revalidatePath(`/courses/${listId}`);
   return result;
+}
+
+export async function updateItemAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runAction(async () => {
+    const listId = await service.updateItem(await getHouseholdContext(), field(formData, "id"), {
+      text: field(formData, "text"),
+      category: field(formData, "category") as ItemEditInput["category"],
+    });
+    revalidatePath(`/courses/${listId}`);
+    return undefined;
+  });
 }
 
 /** L'identifiant reçu est « <article>:1 » pour cocher, « <article>:0 » pour décocher. */
