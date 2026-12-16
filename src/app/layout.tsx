@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { MotionProvider } from "@/components/ui/motion-provider";
+import { OrganicPatternBg } from "@/components/ui-v2/organic-pattern-bg";
 import { DEFAULT_UI_VERSION, UI_VERSION_BOOT_SCRIPT } from "@/lib/ui-version";
 import "./globals.css";
 
 // Polices téléchargées à la construction et servies par l'app (aucun appel à Google côté visiteur).
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-inter" });
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-jakarta" });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-jakarta" });
 
 export const metadata: Metadata = {
   title: "FamilyHub",
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: UI_VERSION_BOOT_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
+        <OrganicPatternBg />
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

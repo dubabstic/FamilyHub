@@ -87,3 +87,12 @@ Pour ne pas « inventer de fausses fonctionnalités » :
   sans « flash » au chargement. Les styles V2 se limitent à `[data-ui-version="v2"]` ; les composants
   peuvent lire la version avec `useUiVersion()` (`components/ui/ui-version.tsx`).
 - Basculer sur V1 restaure l'interface actuelle à 100 % : rien de la V1 n'est modifié.
+
+### Étape 2 (fondations V2)
+
+- Jetons V2 dans `globals.css`, bloc `[data-ui-version="v2"]` : mêmes noms, nouvelles valeurs (canvas `#FAF7F2`,
+  prune `#261935`, corail `#F46A47`, pastilles plus contrastées, ombre `0 8px 24px -6px`), titres 32 px ExtraBold.
+  Nouvelles tailles `text-display` (40 px) et `text-eyebrow` (11 px). Variante Tailwind `v2:` pour le reste.
+- `components/ui-v2/` : `FamilyHubLogo` (logo « Galets », vertical avec « La maison en harmonie », horizontal, symbole),
+  `OrganicPatternBg` (motif « Prune doux » 7 %, `public/motif/motif-prune.svg`), `V1Only` / `V2Only`.
+- Écart volontaire : logo Galets et motif à 7 % choisis par Simon (le brief V2 décrivait un autre logo et 3,5 %).

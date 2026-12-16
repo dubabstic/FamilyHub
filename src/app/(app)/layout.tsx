@@ -2,6 +2,8 @@ import { LogOut } from "lucide-react";
 import { BottomNav, SidebarNav } from "@/components/ui/app-nav";
 import { Avatar } from "@/components/ui/avatar";
 import { Logo } from "@/components/ui/illustrations";
+import { FamilyHubLogo } from "@/components/ui-v2/family-hub-logo";
+import { V1Only, V2Only } from "@/components/ui-v2/version-only";
 import { signOutAction } from "@/server/auth/actions";
 import { getHouseholdContext } from "@/server/context";
 
@@ -25,7 +27,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <SidebarNav
         header={
           <>
-            <Logo />
+            <V1Only>
+              <Logo />
+            </V1Only>
+            <V2Only>
+              <FamilyHubLogo variant="horizontal" />
+            </V2Only>
             {/* Un seul foyer actif en V1 : on affiche son nom (le choix du foyer viendra plus tard). */}
             <div className="flex items-center gap-3 rounded-2xl bg-muted p-3">
               <Avatar id={ctx.householdId} name={ctx.householdName} size="sm" decorative />

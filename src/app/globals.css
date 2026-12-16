@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Variante « v2: » : ne s'applique que si <html data-ui-version="v2"> (voir lib/ui-version.ts). */
+@custom-variant v2 (&:where([data-ui-version="v2"], [data-ui-version="v2"] *));
+
 /*
  * FamilyHub — design system « Minimaliste premium & organique chaleureux ».
  * Toutes les couleurs de l'app passent par ces jetons : aucune couleur en dur dans les composants.
@@ -50,11 +53,47 @@
   --text-h3: 0.9375rem;
   --text-meta: 0.8125rem;
   --text-badge: 0.6875rem;
+  /* V2 : grands chiffres et micro-labels (« sur-titres ») */
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.05;
+  --text-eyebrow: 0.6875rem;
 
   /* Ombres */
   --shadow-card: 0 4px 20px -4px rgb(45 30 62 / 0.05);
   --shadow-accent: 0 6px 16px -6px rgb(255 122 89 / 0.6);
   --shadow-soft: 0 2px 8px -2px rgb(45 30 62 / 0.08);
+}
+
+/*
+ * V2 — mêmes noms de jetons, nouvelles valeurs. Tout ce qui utilise les jetons suit
+ * automatiquement ; en V1 (par défaut) rien ne change.
+ */
+[data-ui-version="v2"] {
+  --color-canvas: #faf7f2;
+  --color-muted: #f5efe6;
+  --color-plum: #261935;
+  --color-ink: #261935;
+  --color-ink-faint: #8a7f96;
+  --color-line: #e8e0d5;
+  --color-accent: #f46a47;
+  --color-accent-hover: #e0573a;
+  --color-accent-soft: #ffeae3;
+  --color-health: #147a61;
+  --color-health-soft: #dff4ee;
+  --color-kids: #6f4ec4;
+  --color-kids-soft: #efe8ff;
+  --color-family: #d95332;
+  --color-family-soft: #ffeae3;
+  --color-meals: #b87d14;
+  --color-meals-soft: #fdf1d6;
+  --color-danger: #d95332;
+
+  --text-h1: 2rem;
+  --text-h2: 1.0625rem;
+  --text-h3: 1rem;
+
+  --shadow-card: 0 8px 24px -6px rgb(45 30 62 / 0.07);
+  --shadow-accent: 0 6px 16px -6px rgb(244 106 71 / 0.6);
 }
 
 @layer base {
@@ -80,8 +119,19 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
+  [data-ui-version="v2"] :is(h1, h2, h3) {
+    letter-spacing: -0.03em;
+  }
   input[type="checkbox"],
   input[type="radio"] {
     accent-color: var(--color-health);
+  }
+}
+
+/* V2 : titres de page plus affirmés (l'emporte sur font-bold des pages, en V2 seulement). */
+@layer utilities {
+  [data-ui-version="v2"] .text-h1 {
+    font-weight: 800;
+    line-height: 1.1;
   }
 }
