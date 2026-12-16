@@ -2,19 +2,15 @@ import { Users } from "@/components/icons";
 import { ActionButton } from "@/components/ui/action-button";
 import { Avatar } from "@/components/ui/avatar";
 import { Card, PageTitle, RowList } from "@/components/ui/form";
-import { HomeColorPicker } from "@/components/ui-v2/home-color-picker";
 import { formatDate } from "@/lib/dates";
 import {
   removeMemberAction,
   revokeInvitationAction,
 } from "@/modules/households/actions";
 import { listMembers, listOpenInvitations } from "@/modules/households/service";
-import Link from "next/link";
-import { isAdminEmail } from "@/modules/admin/service";
-import { getHouseholdContext, getSessionUser } from "@/server/context";
+import { getHouseholdContext } from "@/server/context";
 import { can } from "@/server/permissions";
 import { InviteForm } from "./invite-form";
-import { RenameHouseholdForm } from "./rename-form";
 
 const ROLE_LABELS = { owner: "Propriétaire", parent: "Parent", caregiver: "Aidant" } as const;
 // V2 : badge de rôle coloré.
@@ -32,7 +28,6 @@ export default async function FamilyPage() {
     canManage ? listOpenInvitations(ctx) : Promise.resolve([]),
   ]);
   const now = new Date();
-  const isAdmin = isAdminEmail((await getSessionUser())?.email);
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-5">
@@ -92,20 +87,6 @@ export default async function FamilyPage() {
         </Card>
       ) : null}
 
-      {can(ctx.role, "household.update") ? (
-        <Card title="Réglages du foyer">
-          <RenameHouseholdForm name={ctx.householdName} />
-        </Card>
-      ) : null}
-
-      <Card title="Couleur de l'accueil">
-        <HomeColorPicker current={ctx.homeColor} canEdit={can(ctx.role, "household.update")} />
-      </Card>
-      {isAdmin ? (
-        <Link href="/admin" className="self-start text-meta font-medium text-ink-soft underline hover:text-ink">
-          Page Admin (visible par toi seul)
-        </Link>
-      ) : null}
     </div>
   );
 }

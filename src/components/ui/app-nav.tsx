@@ -7,6 +7,7 @@ import {
   House,
   type AppIcon,
   Menu,
+  Settings,
   ShoppingCart,
   Users,
   Utensils,
@@ -32,6 +33,9 @@ const MORE: NavItem[] = [
   { href: "/enfants", label: "Enfants", icon: Baby },
   { href: "/famille", label: "Famille", icon: Users },
 ];
+/** Paramètres : dans le menu « Plus » (mobile) et en bas du menu latéral (ordinateur). */
+const SETTINGS: NavItem = { href: "/parametres", label: "Paramètres", icon: Settings };
+const MORE_MENU: NavItem[] = [...MORE, SETTINGS];
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -47,14 +51,14 @@ function NavIcon({ value, icon: Icon }: { value: string; icon: AppIcon }) {
   );
 }
 
-/** Barre fixe en bas de l'écran (mobile) : 4 rubriques + « Plus » (Tâches, Enfants, Famille). */
-export function BottomNav({ footer }: { footer: ReactNode }) {
+/** Barre fixe en bas de l'écran (mobile) : 4 rubriques + « Plus » (Tâches, Enfants, Famille, Paramètres). */
+export function BottomNav() {
   const pathname = usePathname();
   // Le panneau « Plus » est lié à la page où il a été ouvert : il se referme tout seul en changeant de page.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
   const setOpen = (value: boolean) => setOpenOn(value ? pathname : null);
-  const moreActive = MORE.some((item) => isActive(pathname, item.href));
+  const moreActive = MORE_MENU.some((item) => isActive(pathname, item.href));
   const activeItem = MAIN.find((item) => isActive(pathname, item.href))?.href ?? (moreActive ? "plus" : "");
 
   return (
@@ -71,7 +75,7 @@ export function BottomNav({ footer }: { footer: ReactNode }) {
             id="menu-plus"
             className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex flex-col gap-1 rounded-2xl border border-line bg-surface p-2 shadow-card"
           >
-            {MORE.map((item) => (
+            {MORE_MENU.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -84,7 +88,6 @@ export function BottomNav({ footer }: { footer: ReactNode }) {
                 {item.label}
               </Link>
             ))}
-            <div className="border-t border-line px-1 pt-2">{footer}</div>
           </div>
         </>
       ) : null}
@@ -131,33 +134,36 @@ export function BottomNav({ footer }: { footer: ReactNode }) {
 }
 
 /** Menu latéral fixe (ordinateur, à partir de 1024 px). */
-export function SidebarNav({ header, footer }: { header: ReactNode; footer: ReactNode }) {
+export function SidebarNav({ header }: { header: ReactNode }) {
   const pathname = usePathname();
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface lg:flex v2:bg-surface/90 v2:backdrop-blur-md">
       <div className="flex flex-col gap-5 p-5">{header}</div>
       <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-1 px-3">
-        {[...MAIN, ...MORE].map((item) => {
-          const active = isActive(pathname, item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors",
-                active
-                  ? "bg-accent-soft text-accent v2:bg-plum v2:text-on-accent"
-                  : "text-ink-soft hover:bg-muted hover:text-ink",
-              )}
-            >
-              <item.icon size={20} strokeWidth={active ? 2.4 : 1.9} aria-hidden />
-              {item.label}
-            </Link>
-          );
-        })}
+        {[...MAIN, ...MORE].map((item) => (
+          <SidebarLink key={item.href} item={item} pathname={pathname} />
+        ))}
       </nav>
-      <div className="border-t border-line p-4">{footer}</div>
+      <div className="border-t border-line p-4">
+        <SidebarLink item={SETTINGS} pathname={pathname} />
+      </div>
     </aside>
+  );
+}
+
+function SidebarLink({ item, pathname }: { item: NavItem; pathname: string }) {
+  const active = isActive(pathname, item.href);
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors",
+        active ? "bg-accent-soft text-accent v2:bg-plum v2:text-on-accent" : "text-ink-soft hover:bg-muted hover:text-ink",
+      )}
+    >
+      <item.icon size={20} strokeWidth={active ? 2.4 : 1.9} aria-hidden />
+      {item.label}
+    </Link>
   );
 }

@@ -22,6 +22,7 @@ import {
   Cake as PhCake,
   DownloadSimple as PhDownloadSimple,
   FileText as PhFileText,
+  GearSix as PhGearSix,
   Image as PhImage,
   CalendarDots as PhCalendarDots,
   CalendarHeart as PhCalendarHeart,
@@ -88,6 +89,7 @@ import {
   RotateCcw as LRotateCcw,
   School as LSchool,
   Shapes as LShapes,
+  Settings as LSettings,
   ShieldAlert as LShieldAlert,
   ShieldCheck as LShieldCheck,
   ShoppingCart as LShoppingCart,
@@ -165,6 +167,7 @@ export const Pencil = pair(LPencil, PhPencilSimple, "Pencil");
 export const Play = pair(LPlay, PhPlay, "Play");
 export const Plus = pair(LPlus, PhPlus, "Plus", true);
 export const RotateCcw = pair(LRotateCcw, PhArrowCounterClockwise, "RotateCcw", true);
+export const Settings = pair(LSettings, PhGearSix, "Settings");
 export const School = pair(LSchool, PhBackpack, "School");
 export const Shapes = pair(LShapes, PhShapes, "Shapes");
 export const ShieldAlert = pair(LShieldAlert, PhShieldWarning, "ShieldAlert");
