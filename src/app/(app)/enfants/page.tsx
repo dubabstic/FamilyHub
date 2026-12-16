@@ -1,4 +1,4 @@
-import { Baby, ChevronRight, Plus } from "lucide-react";
+import { Baby, ChevronRight, Plus } from "@/components/icons";
 import Link from "next/link";
 import { ActionForm } from "@/components/ui/action-form";
 import { Avatar } from "@/components/ui/avatar";

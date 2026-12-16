@@ -1,4 +1,4 @@
-import { Clock, Star, Users, X } from "lucide-react";
+import { Clock, Star, Users, X } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm } from "@/components/ui/action-form";

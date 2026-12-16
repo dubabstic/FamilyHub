@@ -171,3 +171,13 @@
 [data-ui-version="v2"] [data-home-color="framboise"] { --color-plum: #7d2647; }
 [data-ui-version="v2"] [data-home-color="aubergine"] { --color-plum: #4a1f4f; }
 [data-ui-version="v2"] [data-home-color="ardoise"] { --color-plum: #33363d; }
+
+/* Icônes (components/icons) : chaque icône existe en V1 et en V2, le CSS n'en montre qu'une. */
+html:not([data-ui-version="v2"]) .ico-v2,
+[data-ui-version="v2"] .ico-v1 {
+  display: none !important;
+}
+/* V2 : rubrique active de la barre du bas → fond de l'icône plus marqué. */
+[data-ui-version="v2"] .group[data-active] .ico-v2 [opacity] {
+  opacity: 0.4;
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, LockOpen, Shuffle } from "lucide-react";
+import { Lock, LockOpen, Shuffle } from "@/components/icons";
 import { useState } from "react";
 import { SecondaryButton } from "@/components/ui/form";
 import { PressButton } from "@/components/ui/press";

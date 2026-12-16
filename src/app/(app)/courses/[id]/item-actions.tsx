@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Trash2, X } from "lucide-react";
+import { Pencil, Trash, X } from "@/components/icons";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { type ReactNode, useActionState, useRef } from "react";
 import { ActionForm } from "@/components/ui/action-form";
@@ -44,7 +44,7 @@ export function ItemRow({
         style={{ opacity: hintOpacity }}
         className="absolute inset-0 flex items-center justify-end gap-1.5 bg-danger px-4 text-meta font-semibold text-on-accent"
       >
-        <Trash2 size={16} /> Supprimer
+        <Trash size={16} /> Supprimer
       </motion.div>
       <motion.div
         drag="x"

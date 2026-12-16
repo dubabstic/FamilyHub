@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, Play, Plus } from "lucide-react";
+import { CheckCircle2, Clock, Play, Plus } from "@/components/icons";
 import Link from "next/link";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm } from "@/components/ui/action-form";

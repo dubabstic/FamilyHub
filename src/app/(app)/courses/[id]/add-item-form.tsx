@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/icons";
 import { useActionState, useEffect, useRef } from "react";
 import { FormMessage } from "@/components/ui/form";
 import { submitKeepingValues } from "@/components/ui/keep-values";

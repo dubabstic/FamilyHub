@@ -1,4 +1,4 @@
-import { LogOut } from "lucide-react";
+import { LogOut } from "@/components/icons";
 import { BottomNav, SidebarNav } from "@/components/ui/app-nav";
 import { Avatar } from "@/components/ui/avatar";
 import { Logo } from "@/components/ui/illustrations";

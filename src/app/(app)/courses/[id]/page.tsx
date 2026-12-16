@@ -1,4 +1,4 @@
-import { ChevronRight, ShoppingCart, Sparkles } from "lucide-react";
+import { ChevronRight, ShoppingCart, Sparkles } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/ui/action-button";
 import { AnimatedList } from "@/components/ui/animated-list";

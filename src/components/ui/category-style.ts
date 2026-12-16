@@ -4,18 +4,18 @@ import {
   CalendarHeart,
   Eye,
   HeartPulse,
-  type LucideIcon,
+  type AppIcon,
   Shapes,
   ShieldAlert,
   User,
   Utensils,
-} from "lucide-react";
+} from "@/components/icons";
 import type { EventType } from "@/modules/calendar/schema";
 import type { ChildEntryKind } from "@/modules/children/schema";
 import type { Tone } from "./tones";
 
 /** Icône et couleur de chaque type d'événement de l'agenda. */
-export const EVENT_STYLE: Record<EventType, { icon: LucideIcon; tone: Tone }> = {
+export const EVENT_STYLE: Record<EventType, { icon: AppIcon; tone: Tone }> = {
   medical: { icon: HeartPulse, tone: "health" },
   family: { icon: CalendarHeart, tone: "family" },
   activity: { icon: Shapes, tone: "kids" },
@@ -23,7 +23,7 @@ export const EVENT_STYLE: Record<EventType, { icon: LucideIcon; tone: Tone }> = 
 };
 
 /** Icône et couleur des informations du suivi d'un enfant. */
-export const ENTRY_STYLE: Record<ChildEntryKind, { icon: LucideIcon; tone: Tone }> = {
+export const ENTRY_STYLE: Record<ChildEntryKind, { icon: AppIcon; tone: Tone }> = {
   key_info: { icon: ShieldAlert, tone: "health" },
   observation: { icon: Eye, tone: "school" },
   note: { icon: BookOpen, tone: "kids" },

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { useOptimistic, useState, useTransition } from "react";
 import { HOME_COLORS, type HomeColor } from "@/lib/home-color";
 import { setHomeColorAction } from "@/modules/households/actions";

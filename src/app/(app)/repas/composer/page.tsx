@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Utensils } from "lucide-react";
+import { Eye, EyeOff, Utensils } from "@/components/icons";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm } from "@/components/ui/action-form";
 import { Card, Disclosure, Empty, Field, PageTitle, RowList, Select } from "@/components/ui/form";
