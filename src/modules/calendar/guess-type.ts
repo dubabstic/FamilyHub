@@ -39,6 +39,7 @@ const WORDS: [EventType, string[]][] = [
       "resto", "restaurant", "brasserie", "diner a deux", "souper", "apero", "afterwork", "verre", "bar", "cafe",
       "cine", "cinema", "concert", "theatre", "spectacle", "soiree", "fete", "date", "sortie", "brunch", "match",
       "festival", "expo", "exposition", "musee", "week-end", "weekend", "escapade", "copains", "copines", "amis",
+      "amoureux", "en amoureux", "romantique", "en couple", "tete-a-tete", "babysitter", "baby-sitter",
     ],
   ],
   [
