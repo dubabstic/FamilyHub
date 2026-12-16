@@ -18,6 +18,8 @@ export const RULES = {
   signInPerEmail: { scope: "signin:email", max: 10, windowSeconds: 15 * 60 },
   signInPerIp: { scope: "signin:ip", max: 30, windowSeconds: 15 * 60 },
   signUpPerIp: { scope: "signup:ip", max: 10, windowSeconds: 60 * 60 },
+  // Mot de passe redemandé pour ouvrir les documents des enfants.
+  documentsUnlockPerUser: { scope: "documents-unlock:user", max: 5, windowSeconds: 15 * 60 },
 } as const satisfies Record<string, RateRule>;
 
 /** Compte une tentative ; lève RATE_LIMITED si la limite de la fenêtre est dépassée. */

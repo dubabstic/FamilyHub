@@ -48,6 +48,8 @@ Après avoir téléchargé une version plus récente du projet : `pnpm install` 
 1. Neon : créer un projet en région Europe (Francfort), exécuter `scripts/db/neon-setup.sql` dans son éditeur SQL.
 2. Vercel : importer le dépôt, et définir `DATABASE_URL` (rôle `familyhub_app`), `DATABASE_URL_ADMIN`
    (rôle propriétaire fourni par Neon) et `BETTER_AUTH_SECRET`. `BETTER_AUTH_URL` est déduite automatiquement.
+   Pour les documents des enfants : `DOCUMENTS_KEY` (`openssl rand -base64 32`), à garder précieusement :
+   sans elle, les documents déjà enregistrés sont illisibles. Sans cette variable, la partie Documents reste désactivée.
 3. Chaque déploiement applique les migrations avant la construction (`vercel-build`). Région : Francfort (`vercel.json`).
 
 ## Commandes utiles

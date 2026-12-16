@@ -20,6 +20,9 @@ import {
   Backpack as PhBackpack,
   BookOpen as PhBookOpen,
   Cake as PhCake,
+  DownloadSimple as PhDownloadSimple,
+  FileText as PhFileText,
+  Image as PhImage,
   CalendarDots as PhCalendarDots,
   CalendarHeart as PhCalendarHeart,
   CaretDown as PhCaretDown,
@@ -41,6 +44,7 @@ import {
   Play as PhPlay,
   Plus as PhPlus,
   Shapes as PhShapes,
+  ShieldCheck as PhShieldCheck,
   ShieldWarning as PhShieldWarning,
   ShoppingCartSimple as PhShoppingCartSimple,
   Shuffle as PhShuffle,
@@ -66,10 +70,13 @@ import {
   ChevronLeft as LChevronLeft,
   ChevronRight as LChevronRight,
   Clock as LClock,
+  Download as LDownload,
   Eye as LEye,
   EyeOff as LEyeOff,
+  FileText as LFileText,
   HeartPulse as LHeartPulse,
   House as LHouse,
+  Image as LImage,
   Lock as LLock,
   LockOpen as LLockOpen,
   LogOut as LLogOut,
@@ -82,6 +89,7 @@ import {
   School as LSchool,
   Shapes as LShapes,
   ShieldAlert as LShieldAlert,
+  ShieldCheck as LShieldCheck,
   ShoppingCart as LShoppingCart,
   Shuffle as LShuffle,
   Sparkles as LSparkles,
@@ -141,10 +149,13 @@ export const ChevronDown = pair(LChevronDown, PhCaretDown, "ChevronDown", true);
 export const ChevronLeft = pair(LChevronLeft, PhCaretLeft, "ChevronLeft", true);
 export const ChevronRight = pair(LChevronRight, PhCaretRight, "ChevronRight", true);
 export const Clock = pair(LClock, PhClock, "Clock");
+export const Download = pair(LDownload, PhDownloadSimple, "Download");
 export const Eye = pair(LEye, PhEye, "Eye");
 export const EyeOff = pair(LEyeOff, PhEyeSlash, "EyeOff");
+export const FileText = pair(LFileText, PhFileText, "FileText");
 export const HeartPulse = pair(LHeartPulse, PhHeartbeat, "HeartPulse");
 export const House = pair(LHouse, PhHouse, "House");
+export const ImageIcon = pair(LImage, PhImage, "Image");
 export const Lock = pair(LLock, PhLock, "Lock");
 export const LockOpen = pair(LLockOpen, PhLockOpen, "LockOpen");
 export const LogOut = pair(LLogOut, PhSignOut, "LogOut");
@@ -157,6 +168,7 @@ export const RotateCcw = pair(LRotateCcw, PhArrowCounterClockwise, "RotateCcw", 
 export const School = pair(LSchool, PhBackpack, "School");
 export const Shapes = pair(LShapes, PhShapes, "Shapes");
 export const ShieldAlert = pair(LShieldAlert, PhShieldWarning, "ShieldAlert");
+export const ShieldCheck = pair(LShieldCheck, PhShieldCheck, "ShieldCheck");
 export const ShoppingCart = pair(LShoppingCart, PhShoppingCartSimple, "ShoppingCart");
 export const Shuffle = pair(LShuffle, PhShuffle, "Shuffle", true);
 export const Sparkles = pair(LSparkles, PhSparkle, "Sparkles");

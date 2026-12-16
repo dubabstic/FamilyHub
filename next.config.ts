@@ -13,8 +13,15 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Documents des enfants : fichiers jusqu'à 10 Mo (marge pour l'enveloppe du formulaire).
+  experimental: {
+    serverActions: { bodySizeLimit: "12mb" },
+    proxyClientMaxBodySize: "12mb",
+  },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // Sauf la sortie des documents des enfants, qui pose ses propres en-têtes
+    // (affichage autorisé dans la page de l'app elle-même, pour les PDF).
+    return [{ source: "/((?!enfants/[^/]+/documents/[^/]+/fichier).*)", headers: securityHeaders }];
   },
   // Les pages de FamilyHub dépendent toutes de la session et du foyer :
   // on ne met volontairement aucune donnée familiale en cache côté serveur.
