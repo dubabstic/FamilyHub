@@ -5,6 +5,7 @@ import { nextCookies } from "better-auth/next-js";
 import { db } from "@/server/db/client";
 import { env } from "@/server/env";
 import { account, session, user, verification } from "./schema";
+import { SESSION_MAX_AGE_SECONDS } from "./session-config";
 
 function createAuth() {
   const config = env();
@@ -25,7 +26,7 @@ function createAuth() {
       requireEmailVerification: false,
     },
     session: {
-      expiresIn: 60 * 60 * 24 * 30, // 30 jours
+      expiresIn: SESSION_MAX_AGE_SECONDS, // 30 jours
       updateAge: 60 * 60 * 24, // prolongée au plus une fois par jour
     },
     // nextCookies doit rester le dernier plugin : il pose les cookies depuis les Server Actions.

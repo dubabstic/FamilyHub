@@ -10,6 +10,10 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700"], 
 export const metadata: Metadata = {
   title: "FamilyHub",
   description: "Une famille bien organisée, une vie plus sereine.",
+  applicationName: "FamilyHub",
+  // Ouverte depuis l'écran d'accueil de l'iPhone, l'app s'affiche en plein écran.
+  appleWebApp: { capable: true, title: "FamilyHub", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
