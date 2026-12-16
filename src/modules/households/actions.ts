@@ -32,6 +32,16 @@ export async function renameHouseholdAction(_prev: FormState, formData: FormData
   return result;
 }
 
+export async function setHomeColorAction(color: string): Promise<FormState> {
+  const result = await runAction(async () => {
+    const ctx = await getHouseholdContext();
+    await service.setHomeColor(ctx, { color });
+    return undefined;
+  });
+  if (result.ok) revalidatePath("/", "layout");
+  return result;
+}
+
 export async function createInvitationAction(
   _prev: FormState<{ link: string; email: string }>,
   formData: FormData,

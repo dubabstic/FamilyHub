@@ -1,4 +1,4 @@
-import { CalendarDays, Plus, School } from "lucide-react";
+import { CalendarDays, Plus, School } from "@/components/icons";
 import Link from "next/link";
 import { ActionForm } from "@/components/ui/action-form";
 import { AnimatedList } from "@/components/ui/animated-list";

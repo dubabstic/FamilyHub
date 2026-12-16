@@ -1,4 +1,4 @@
-import { ChevronRight, Clock, Plus, Star, Utensils } from "lucide-react";
+import { ChevronRight, Clock, Plus, Star, Utensils } from "@/components/icons";
 import Link from "next/link";
 import { ActionForm } from "@/components/ui/action-form";
 import { MEAL_STYLE } from "@/components/ui/category-style";
@@ -20,6 +20,7 @@ export default async function RecipesPage({ searchParams }: PageProps<"/repas/re
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
       <PageTitle
+        eyebrow="Repas de la famille"
         icon={<Utensils size={24} aria-hidden />}
         aside={
           canWrite ? (
@@ -30,7 +31,10 @@ export default async function RecipesPage({ searchParams }: PageProps<"/repas/re
             >
               <Plus size={20} aria-hidden />
             </PressLink>
-          ) : null
+          ) : (
+            // Même hauteur d'en-tête sur les 3 onglets Repas : le titre ne saute pas.
+            <span aria-hidden className="h-10 w-10" />
+          )
         }
       >
         Repas

@@ -1,4 +1,4 @@
-import { ChevronRight, Plus, ShoppingCart } from "lucide-react";
+import { ChevronRight, Plus, ShoppingCart } from "@/components/icons";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/ui/action-form";

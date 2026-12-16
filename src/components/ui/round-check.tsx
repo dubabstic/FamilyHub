@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { motion, useIsPresent } from "motion/react";
 import { useActionState, useOptimistic, useTransition } from "react";
 import { cn } from "@/lib/cn";

@@ -27,6 +27,8 @@ export const household = pgTable(
     id: idColumn(),
     name: text("name").notNull(),
     timezone: text("timezone").notNull().default("Europe/Paris"),
+    /** V2 : couleur du bandeau de l'accueil, commune au foyer (valeurs dans lib/home-color.ts). */
+    homeColor: text("home_color").notNull().default("prune"),
     ...timestamps,
   },
   (t) => [

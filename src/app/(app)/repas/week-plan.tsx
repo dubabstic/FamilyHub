@@ -1,21 +1,23 @@
 "use client";
 
-import { ChevronDown, Plus, X } from "lucide-react";
+import { ChevronDown, Plus, X } from "@/components/icons";
 import { motion } from "motion/react";
 import Link from "next/link";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ActionButton } from "@/components/ui/action-button";
 import { MEAL_STYLE } from "@/components/ui/category-style";
 import { IconBadge } from "@/components/ui/event-card";
 import { SecondaryButton } from "@/components/ui/form";
 import { APPEAR, SPRING } from "@/components/ui/motion-tokens";
 import { PressButton } from "@/components/ui/press";
+import { PillButton, PillGroup } from "@/components/ui/sliding-pill";
+import type { Tone } from "@/components/ui/tones";
 import { CloseContext } from "@/components/ui/sheet";
 import { cn } from "@/lib/cn";
 import { deleteMealEntryAction } from "@/modules/meals/actions";
 import { MEAL_SLOT_LABELS } from "@/modules/meals/labels";
 import type { ComposedMeal, Food } from "./food-picker";
-import { MealEditor, type Option, type PlannedMeal } from "./meal-editor";
+import { type Audience, MealEditor, type Option, type PlannedMeal } from "./meal-editor";
 
 type Day = { day: string; weekday: string; number: string; name: string; isToday: boolean; meals: PlannedMeal[] };
 
@@ -39,19 +41,31 @@ export function WeekPlan({
   children: ReactNode;
 }) {
   // Un seul jour ouvert à la fois. `mealId` : repas en cours de modification, "new" pour un ajout, null sinon.
-  const [open, setOpen] = useState<{ day: string; mealId: string | null } | null>(null);
+  // `audience` : ligne (Adultes ou Bébé) où l'on ajoute un repas.
+  const [open, setOpen] = useState<{ day: string; mealId: string | null; audience: Audience } | null>(null);
+  const [filter, setFilter] = useMealFilter();
+  const hasKids = kids.length > 0;
+  // Sans enfant dans le foyer, une seule liste, comme avant.
+  const rows: Audience[] = !hasKids ? ["adults"] : filter === "adults" ? ["adults"] : filter === "baby" ? ["baby"] : ["adults", "baby"];
+  const babyLabel = kids.length > 1 ? "Enfants" : "Bébé";
+  const mealsFor = (day: Day, audience: Audience) =>
+    day.meals.filter((m) => (audience === "adults" ? m.forAdults : m.children.length > 0));
 
   return (
     <>
+      {hasKids ? <MealFilter value={filter} onChange={setFilter} babyLabel={babyLabel} /> : null}
       <ol className="flex flex-col gap-3">
         {days.map((day) => {
           const isOpen = open?.day === day.day;
           const mealId = isOpen ? open.mealId : null;
           const edited = day.meals.find((m) => m.id === mealId);
-          const isAdding = isOpen && (mealId === "new" || day.meals.length === 0);
+          const shownCount = rows.reduce((n, audience) => n + mealsFor(day, audience).length, 0);
+          const isAdding = isOpen && (mealId === "new" || shownCount === 0);
+          const firstRow = rows.length === 1 ? rows[0]! : "baby";
           // Un jour vide s'ouvre directement sur l'ajout.
           const toggleDay = () =>
-            setOpen(isOpen ? null : { day: day.day, mealId: day.meals.length === 0 ? "new" : null });
+            setOpen(isOpen ? null : { day: day.day, mealId: shownCount === 0 ? "new" : null, audience: firstRow });
+          const addTo = (audience: Audience) => setOpen({ day: day.day, mealId: "new", audience });
           return (
             <motion.li
               key={day.day}
@@ -64,55 +78,68 @@ export function WeekPlan({
             >
               <div className="flex gap-3">
                 <DayButton day={day} isOpen={isOpen} onClick={canWrite ? toggleDay : undefined} />
-                {day.meals.length > 0 ? (
-                  <ul className="flex min-w-0 flex-1 flex-col gap-2">
-                    {day.meals.map((meal) => (
-                      <li key={meal.id} className="flex items-center gap-1">
-                        {canWrite ? (
-                          <PressButton
+                <div className="flex min-w-0 flex-1 flex-col gap-3">
+                  {rows.map((audience) => {
+                    const meals = mealsFor(day, audience);
+                    const isAddingHere = isAdding && open?.audience === audience;
+                    return (
+                      <section key={audience} aria-label={audience === "adults" ? "Adultes" : babyLabel} className="flex flex-col gap-1">
+                        {hasKids ? <RowLabel audience={audience} babyLabel={babyLabel} /> : null}
+                        {meals.length > 0 ? (
+                          <ul className="flex flex-col gap-2">
+                            {meals.map((meal) => (
+                              <li key={meal.id} className="flex items-center gap-1">
+                                {canWrite ? (
+                                  <PressButton
+                                    type="button"
+                                    aria-expanded={mealId === meal.id}
+                                    onClick={() =>
+                                      setOpen(mealId === meal.id ? null : { day: day.day, mealId: meal.id, audience })
+                                    }
+                                    className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
+                                  >
+                                    <span className="sr-only">Modifier : </span>
+                                    <MealSummary meal={meal} audience={audience} />
+                                  </PressButton>
+                                ) : (
+                                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                                    <MealSummary meal={meal} audience={audience} linked />
+                                  </div>
+                                )}
+                                {canWrite ? (
+                                  <ActionButton
+                                    action={deleteMealEntryAction}
+                                    id={meal.id}
+                                    label={`Retirer ${meal.label} du planning`}
+                                    icon={<X size={16} aria-hidden />}
+                                    iconOnly
+                                  />
+                                ) : null}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : canWrite ? (
+                          <button
                             type="button"
-                            aria-expanded={mealId === meal.id}
-                            onClick={() => setOpen(mealId === meal.id ? null : { day: day.day, mealId: meal.id })}
-                            className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
+                            aria-expanded={isAddingHere}
+                            onClick={() => (isAddingHere ? setOpen(null) : addTo(audience))}
+                            className="flex min-h-9 items-center gap-1.5 text-left text-meta text-ink-soft"
                           >
-                            <span className="sr-only">Modifier : </span>
-                            <MealSummary meal={meal} />
-                          </PressButton>
+                            {isAddingHere ? (
+                              "Nouveau repas"
+                            ) : (
+                              <>
+                                <Plus size={16} aria-hidden /> Choisir un repas
+                              </>
+                            )}
+                          </button>
                         ) : (
-                          <div className="flex min-w-0 flex-1 items-center gap-3">
-                            <MealSummary meal={meal} linked />
-                          </div>
+                          <p className="flex min-h-9 items-center text-meta text-ink-faint">Rien de prévu</p>
                         )}
-                        {canWrite ? (
-                          <ActionButton
-                            action={deleteMealEntryAction}
-                            id={meal.id}
-                            label={`Retirer ${meal.label} du planning`}
-                            icon={<X size={16} aria-hidden />}
-                            iconOnly
-                          />
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                ) : canWrite ? (
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={toggleDay}
-                    className="flex flex-1 items-center gap-1.5 text-left text-meta text-ink-soft"
-                  >
-                    {isOpen ? (
-                      "Nouveau repas"
-                    ) : (
-                      <>
-                        <Plus size={16} aria-hidden /> Choisir un repas
-                      </>
-                    )}
-                  </button>
-                ) : (
-                  <p className="flex flex-1 items-center text-meta text-ink-faint">Rien de prévu</p>
-                )}
+                      </section>
+                    );
+                  })}
+                </div>
               </div>
 
               {isOpen ? (
@@ -120,12 +147,16 @@ export function WeekPlan({
                   <CloseContext value={() => setOpen(null)}>
                     {edited || isAdding ? (
                       <MealEditor
-                        key={edited?.id ?? "new"}
+                        key={`${edited?.id ?? "new"}-${open.audience}`}
                         day={day.day}
                         meal={edited}
-                        usedSlots={day.meals.map((m) => m.slot)}
+                        audience={open.audience}
+                        usedSlots={mealsFor(day, open.audience).map((m) => m.slot)}
                         foods={foods}
-                        otherMeals={composedMeals.filter((m) => m.entryId !== edited?.id)}
+                        // Pour ne pas répéter les mêmes repas : seulement ceux de la même liste.
+                        otherMeals={composedMeals.filter(
+                          (m) => m.entryId !== edited?.id && (open.audience === "adults" ? m.forAdults : m.forBaby),
+                        )}
                         recipes={recipes}
                         kids={kids}
                       />
@@ -133,14 +164,16 @@ export function WeekPlan({
                       <p className="text-meta text-ink-soft">Appuyez sur un repas pour le modifier.</p>
                     )}
                     {!isAdding ? (
-                      <SecondaryButton
-                        type="button"
-                        onClick={() => setOpen({ day: day.day, mealId: "new" })}
-                        className="w-full"
-                      >
-                        <Plus size={18} aria-hidden />
-                        Ajouter un autre repas
-                      </SecondaryButton>
+                      <div className={cn("grid gap-2", rows.length > 1 && "sm:grid-cols-2")}>
+                        {rows.map((audience) => (
+                          <SecondaryButton key={audience} type="button" onClick={() => addTo(audience)} className="w-full">
+                            <Plus size={18} aria-hidden />
+                            {!hasKids
+                              ? "Ajouter un autre repas"
+                              : `Ajouter un repas ${audience === "adults" ? "adultes" : babyLabel.toLowerCase()}`}
+                          </SecondaryButton>
+                        ))}
+                      </div>
                     ) : null}
                   </CloseContext>
                 </OpenPanel>
@@ -153,6 +186,74 @@ export function WeekPlan({
         {children}
       </motion.div>
     </>
+  );
+}
+
+const ROW_STYLE: Record<Audience, { dot: string; text: string; tone: Tone }> = {
+  adults: { dot: "bg-meals", text: "text-meals", tone: "meals" },
+  baby: { dot: "bg-kids", text: "text-kids", tone: "kids" },
+};
+
+function RowLabel({ audience, babyLabel }: { audience: Audience; babyLabel: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("flex items-center gap-1.5 text-badge font-bold tracking-[0.06em] uppercase", ROW_STYLE[audience].text)}
+    >
+      <span className={cn("h-2 w-2 rounded-full", ROW_STYLE[audience].dot)} />
+      {audience === "adults" ? "Adultes" : babyLabel}
+    </span>
+  );
+}
+
+type Filter = "all" | Audience;
+const FILTER_KEY = "familyhub.repas.filtre";
+
+const filterListeners = new Set<() => void>();
+const readFilter = (): Filter => {
+  const saved = window.localStorage.getItem(FILTER_KEY);
+  return saved === "adults" || saved === "baby" ? saved : "all";
+};
+
+/** Filtre Tous / Adultes / Bébé, retenu sur l'appareil. */
+function useMealFilter() {
+  const filter = useSyncExternalStore(
+    (listener) => {
+      filterListeners.add(listener);
+      return () => filterListeners.delete(listener);
+    },
+    readFilter,
+    () => "all" as Filter,
+  );
+  const choose = (value: Filter) => {
+    window.localStorage.setItem(FILTER_KEY, value);
+    for (const listener of filterListeners) listener();
+  };
+  return [filter, choose] as const;
+}
+
+function MealFilter({ value, onChange, babyLabel }: { value: Filter; onChange: (value: Filter) => void; babyLabel: string }) {
+  const choices: { key: Filter; label: string }[] = [
+    { key: "all", label: "Tous" },
+    { key: "adults", label: "Adultes" },
+    { key: "baby", label: babyLabel },
+  ];
+  return (
+    <div role="group" aria-label="Afficher les repas" className="flex rounded-full bg-muted p-1">
+      <PillGroup id="filtre-repas" active={value}>
+        {choices.map((c) => (
+          <PillButton
+            key={c.key}
+            value={c.key}
+            onClick={() => onChange(c.key)}
+            pillClassName="rounded-full bg-surface shadow-card"
+            className="flex min-h-9 flex-1 items-center justify-center rounded-full px-2 text-meta font-semibold text-ink-soft transition-colors not-data-active:hover:text-ink data-active:text-ink"
+          >
+            {c.label}
+          </PillButton>
+        ))}
+      </PillGroup>
+    </div>
   );
 }
 
@@ -187,10 +288,10 @@ function DayButton({ day, isOpen, onClick }: { day: Day; isOpen: boolean; onClic
   );
 }
 
-function MealSummary({ meal, linked = false }: { meal: PlannedMeal; linked?: boolean }) {
+function MealSummary({ meal, audience, linked = false }: { meal: PlannedMeal; audience: Audience; linked?: boolean }) {
   return (
     <>
-      <IconBadge icon={MEAL_STYLE.icon} tone={MEAL_STYLE.tone} size="lg" />
+      <IconBadge icon={MEAL_STYLE.icon} tone={ROW_STYLE[audience].tone} size="lg" />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         {linked && meal.recipeId ? (
           <Link href={`/repas/recettes/${meal.recipeId}`} className="text-h3 font-semibold text-ink hover:text-accent">

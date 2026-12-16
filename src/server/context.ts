@@ -2,6 +2,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { parseHomeColor } from "@/lib/home-color";
 import { listMyHouseholds } from "@/modules/households/service";
 import { auth } from "@/server/auth/auth";
 import type { HouseholdContext, SessionUser } from "./context-types";
@@ -35,6 +36,7 @@ export const getHouseholdContext = cache(async (): Promise<HouseholdContext> => 
     householdId: membership.householdId,
     householdName: membership.householdName,
     timezone: membership.timezone,
+    homeColor: parseHomeColor(membership.homeColor),
     memberId: membership.memberId,
     role: membership.role,
     user,

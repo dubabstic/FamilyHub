@@ -1,4 +1,4 @@
-import { School } from "lucide-react";
+import { School } from "@/components/icons";
 import { runSentence } from "@/modules/childcare/labels";
 import type { ChildcareRunKind } from "@/modules/childcare/schema";
 import { Avatar } from "./avatar";

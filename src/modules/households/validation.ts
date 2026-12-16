@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HOME_COLOR_IDS } from "@/lib/home-color";
 
 /** Vrai si le fuseau est reconnu par le moteur (« Europe/Paris », « UTC »…). */
 function isValidTimezone(value: string): boolean {
@@ -26,6 +27,8 @@ export const createHouseholdSchema = z.object({
 export type CreateHouseholdInput = z.input<typeof createHouseholdSchema>;
 
 export const renameHouseholdSchema = z.object({ name: householdNameSchema });
+
+export const homeColorSchema = z.enum(HOME_COLOR_IDS, { error: "Couleur inconnue." });
 
 export const createInvitationSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email("Adresse email invalide.")),

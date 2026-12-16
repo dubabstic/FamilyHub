@@ -1,4 +1,4 @@
-import { LogOut } from "lucide-react";
+import { LogOut } from "@/components/icons";
 import { BottomNav, SidebarNav } from "@/components/ui/app-nav";
 import { Avatar } from "@/components/ui/avatar";
 import { Logo } from "@/components/ui/illustrations";
@@ -23,7 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   );
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div data-home-color={ctx.homeColor} className="flex min-h-full flex-col">
       <SidebarNav
         header={
           <>

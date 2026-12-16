@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { MotionProvider } from "@/components/ui/motion-provider";
-import { OrganicPatternBg } from "@/components/ui-v2/organic-pattern-bg";
 import { DEFAULT_UI_VERSION, UI_VERSION_BOOT_SCRIPT } from "@/lib/ui-version";
 import "./globals.css";
 
@@ -36,7 +35,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: UI_VERSION_BOOT_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
-        <OrganicPatternBg />
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

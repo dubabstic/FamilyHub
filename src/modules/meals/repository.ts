@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { child } from "@/modules/children/schema";
 import type { Tx } from "@/server/db/tenant";
 import type { FoodGroup } from "./foods";
@@ -106,7 +106,14 @@ export async function listMealEntries(tx: Tx, householdId: string, fromDay: stri
   }));
 }
 
-type MealEntryValues = { day: string; slot: MealSlot; recipeId: string | null; label: string; notes: string | null };
+type MealEntryValues = {
+  day: string;
+  slot: MealSlot;
+  recipeId: string | null;
+  label: string;
+  notes: string | null;
+  forAdults: boolean;
+};
 
 async function insertMealEntryLinks(
   tx: Tx,
@@ -202,6 +209,8 @@ export function listMealFoods(tx: Tx, householdId: string, fromDay: string, toDa
     .select({
       entryId: mealPlanEntry.id,
       day: mealPlanEntry.day,
+      forAdults: mealPlanEntry.forAdults,
+      forBaby: sql<boolean>`exists (select 1 from ${mealPlanEntryChild} where ${mealPlanEntryChild.entryId} = ${mealPlanEntry.id})`,
       foodId: food.id,
       name: food.name,
       category: food.category,

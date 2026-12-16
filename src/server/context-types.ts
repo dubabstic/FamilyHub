@@ -1,3 +1,4 @@
+import type { HomeColor } from "@/lib/home-color";
 import type { HouseholdRole } from "@/modules/households/schema";
 
 /** Utilisateur connecté, réduit au strict nécessaire. */
@@ -16,6 +17,8 @@ export type HouseholdContext = {
   householdId: string;
   householdName: string;
   timezone: string;
+  /** V2 : couleur du bandeau de l'accueil (lib/home-color.ts). */
+  homeColor: HomeColor;
   memberId: string;
   role: HouseholdRole;
   user: SessionUser;

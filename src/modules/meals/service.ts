@@ -123,7 +123,14 @@ export async function planMeal(ctx: HouseholdContext, input: MealEntryInput, ent
       if (!found) throw new AppError("VALIDATION", "Recette introuvable.");
       label = found.name; // le nom est conservé même si la recette est supprimée plus tard
     }
-    const values = { day: data.day, slot: data.slot, recipeId: data.recipeId, label: label!, notes: data.notes };
+    const values = {
+      day: data.day,
+      slot: data.slot,
+      recipeId: data.recipeId,
+      label: label!,
+      notes: data.notes,
+      forAdults: data.forAdults,
+    };
     return saveMealEntry(tx, ctx, id, values, data.childIds);
   });
 }
@@ -173,11 +180,12 @@ export async function listComposedMeals(ctx: HouseholdContext, fromDay: string, 
   assertCan(ctx.role, "content.read");
   const [from, to] = [isoDay.parse(fromDay), isoDay.parse(toDay)];
   const rows = await withHousehold(ctx, (tx) => repo.listMealFoods(tx, ctx.householdId, from, to));
-  const meals = new Map<string, { entryId: string; day: string; foodIds: string[] }>();
-  for (const row of rows) {
-    const meal = meals.get(row.entryId) ?? { entryId: row.entryId, day: row.day, foodIds: [] };
-    meal.foodIds.push(row.foodId);
-    meals.set(row.entryId, meal);
+  type Composed = { entryId: string; day: string; forAdults: boolean; forBaby: boolean; foodIds: string[] };
+  const meals = new Map<string, Composed>();
+  for (const { entryId, day, forAdults, forBaby, foodId } of rows) {
+    const meal = meals.get(entryId) ?? { entryId, day, forAdults, forBaby, foodIds: [] };
+    meal.foodIds.push(foodId);
+    meals.set(entryId, meal);
   }
   return [...meals.values()];
 }
@@ -196,7 +204,14 @@ export async function composeMeal(ctx: HouseholdContext, input: ComposedMealInpu
     if (FOOD_GROUPS.some((group) => foods.filter((f) => f.group === group).length > GROUP_LIMITS[group])) {
       throw new AppError("VALIDATION", "Choisissez 2 légumes maximum, et un seul aliment dans les autres familles.");
     }
-    const values = { day: data.day, slot: data.slot, recipeId: null, label: mealLabel(foods), notes: data.notes };
+    const values = {
+      day: data.day,
+      slot: data.slot,
+      recipeId: null,
+      label: mealLabel(foods),
+      notes: data.notes,
+      forAdults: data.forAdults,
+    };
     return saveMealEntry(tx, ctx, id, values, data.childIds, data.foodIds);
   });
 }

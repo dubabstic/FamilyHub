@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Utensils } from "lucide-react";
+import { Eye, EyeOff, Utensils } from "@/components/icons";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm } from "@/components/ui/action-form";
 import { Card, Disclosure, Empty, Field, PageTitle, RowList, Select } from "@/components/ui/form";
@@ -30,7 +30,14 @@ export default async function ComposeMealPage({ searchParams }: PageProps<"/repa
 
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
-      <PageTitle icon={<Utensils size={24} aria-hidden />}>Repas</PageTitle>
+      <PageTitle
+        eyebrow="Repas de la famille"
+        icon={<Utensils size={24} aria-hidden />}
+        // Même hauteur d'en-tête sur les 3 onglets Repas : le titre ne saute pas.
+        aside={<span aria-hidden className="h-10 w-10" />}
+      >
+        Repas
+      </PageTitle>
       <MealTabs active="composer" />
       {!can(ctx.role, "content.write") ? (
         <Card>
@@ -40,7 +47,8 @@ export default async function ComposeMealPage({ searchParams }: PageProps<"/repa
         <>
           <MealComposer
             foods={foods.map(({ id, name, group, isHidden }) => ({ id, name, group, isHidden }))}
-            meals={meals}
+            // Pour ne pas répéter les mêmes repas : seulement ceux de la même liste (bébé, ou adultes sans enfant).
+            meals={meals.filter((m) => (kids.length > 0 ? m.forBaby : m.forAdults))}
             days={days.map((d) => ({ value: d, label: capitalize(formatWeekday(d)) }))}
             defaultDay={firstDay}
             kids={kids.map((k) => ({ value: k.id, label: k.firstName }))}

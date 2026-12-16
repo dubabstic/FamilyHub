@@ -24,6 +24,7 @@ async function createFamily(name: string): Promise<Family> {
     householdId: h.id,
     householdName: h.name,
     timezone: h.timezone,
+    homeColor: "prune",
     memberId: member.id,
     role: "owner",
     user,

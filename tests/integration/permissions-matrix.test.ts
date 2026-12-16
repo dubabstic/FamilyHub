@@ -74,6 +74,7 @@ describe("un rôle en lecture seule (futur « caregiver »)", () => {
       ["shopping.createList", () => shopping.createList(ro, { name: "X" })],
       ["shopping.deleteList", () => shopping.deleteList(ro, FAKE_ID)],
       ["shopping.addItem", () => shopping.addItem(ro, FAKE_ID, {} as never)],
+      ["shopping.updateItem", () => shopping.updateItem(ro, FAKE_ID, {} as never)],
       ["shopping.setChecked", () => shopping.setChecked(ro, FAKE_ID, true)],
       ["shopping.deleteItem", () => shopping.deleteItem(ro, FAKE_ID)],
       ["shopping.clearChecked", () => shopping.clearChecked(ro, FAKE_ID)],

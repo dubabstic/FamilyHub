@@ -12,6 +12,7 @@ import {
   idSchema,
   invitationTokenSchema,
   renameHouseholdSchema,
+  homeColorSchema,
   type CreateHouseholdInput,
   type CreateInvitationInput,
 } from "./validation";
@@ -44,6 +45,13 @@ export async function renameHousehold(ctx: HouseholdContext, input: { name: stri
   assertCan(ctx.role, "household.update");
   const { name } = renameHouseholdSchema.parse(input);
   await withHousehold(ctx, (tx) => repo.updateHouseholdName(tx, ctx.householdId, name));
+}
+
+/** V2 : couleur du bandeau de l'accueil, la même pour tout le foyer. */
+export async function setHomeColor(ctx: HouseholdContext, input: { color: string }) {
+  assertCan(ctx.role, "household.update");
+  const color = homeColorSchema.parse(input.color);
+  await withHousehold(ctx, (tx) => repo.updateHouseholdHomeColor(tx, ctx.householdId, color));
 }
 
 /* ---------- Membres ---------- */

@@ -26,7 +26,7 @@ fichiers `schema.ts`). Migrations SQL versionnées dans `drizzle/`.
 
 | Table | Colonnes principales | Contraintes notables |
 | --- | --- | --- |
-| `household` | id, name, timezone (défaut `Europe/Paris`) | RLS : foyer actif ; lecture aussi pour ses membres |
+| `household` | id, name, timezone (défaut `Europe/Paris`), home_color (couleur du bandeau V2, défaut `prune`) | RLS : foyer actif ; lecture aussi pour ses membres |
 | `household_member` | household_id, user_id, role (`owner`/`parent`/`caregiver`), display_name | unique (household_id, user_id) ; unique (household_id, id) pour les liens « même foyer » ; RLS : foyer actif, et lecture de ses propres adhésions |
 | `household_invitation` | household_id, email, role, token_hash (unique), invited_by_member_id, expires_at, accepted_at, accepted_by_user_id, revoked_at | FK (household_id, invited_by_member_id) → household_member ; RLS : foyer actif |
 | `child` | household_id, first_name, birth_date, notes | unique (household_id, id) ; RLS : foyer actif |

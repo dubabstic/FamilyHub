@@ -2,7 +2,7 @@
  * Composants de base de FamilyHub (formulaires, boutons, cartes, titres).
  * Couleurs, rayons et ombres viennent uniquement des jetons de app/globals.css.
  */
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";

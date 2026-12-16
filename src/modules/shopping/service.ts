@@ -6,7 +6,17 @@ import { withHousehold } from "@/server/db/tenant";
 import { notFound } from "@/server/errors";
 import { assertCan } from "@/server/permissions";
 import * as repo from "./repository";
-import { generateSchema, itemSchema, listNameSchema, type ItemInput } from "./validation";
+import type { ShoppingCategory } from "./categories";
+import { guessCategory, itemKey, parseItemText } from "./parse";
+import type { Tx } from "@/server/db/tenant";
+import {
+  generateSchema,
+  itemEditSchema,
+  itemSchema,
+  itemTextSchema,
+  listNameSchema,
+  type ItemEditInput,
+} from "./validation";
 
 /** Listes du foyer ; une liste « Courses » est créée automatiquement s'il n'y en a aucune. */
 export async function listLists(ctx: HouseholdContext) {
@@ -42,14 +52,48 @@ export async function deleteList(ctx: HouseholdContext, listId: string) {
   if (!done) throw notFound("Liste introuvable.");
 }
 
-export async function addItem(ctx: HouseholdContext, listId: string, input: ItemInput) {
+/** Mots propres au foyer : ses aliments, puis ses corrections de rayon (prioritaires). */
+async function householdWords(tx: Tx, householdId: string) {
+  const words = new Map<string, ShoppingCategory>();
+  for (const food of await mealsRepo.listFoods(tx, householdId)) {
+    words.set(itemKey(food.name.replace(/ bien cuit$/i, "")), food.category as ShoppingCategory);
+  }
+  for (const memory of await repo.listCategoryMemory(tx, householdId)) {
+    words.set(memory.itemKey, memory.category as ShoppingCategory);
+  }
+  return words;
+}
+
+/** Ajoute un article tapé en une case (« 2 oignons ») : quantité lue, rayon deviné. */
+export async function addItem(ctx: HouseholdContext, listId: string, input: { text: string }) {
   assertCan(ctx.role, "content.write");
   const id = idSchema.parse(listId);
-  const data = itemSchema.parse(input);
+  const { text } = itemTextSchema.parse(input);
+  const parsed = parseItemText(text);
   return withHousehold(ctx, async (tx) => {
     if (!(await repo.findList(tx, ctx.householdId, id))) throw notFound("Liste introuvable.");
+    const category = guessCategory(parsed.name, await householdWords(tx, ctx.householdId));
+    const data = itemSchema.parse({ ...parsed, category });
     const [item] = await repo.insertItems(tx, ctx.householdId, id, [data]);
     return item!;
+  });
+}
+
+/**
+ * Modifie un article (texte et rayon). Si le rayon a été changé à la main,
+ * le foyer s'en souvient pour les prochains articles du même nom.
+ */
+export async function updateItem(ctx: HouseholdContext, itemId: string, input: ItemEditInput) {
+  assertCan(ctx.role, "content.write");
+  const id = idSchema.parse(itemId);
+  const { text, category } = itemEditSchema.parse(input);
+  const data = itemSchema.parse({ ...parseItemText(text), category });
+  return withHousehold(ctx, async (tx) => {
+    const item = await repo.findItem(tx, ctx.householdId, id);
+    if (!item) throw notFound("Article introuvable (peut-être supprimé par l'autre parent).");
+    if (category !== item.category) await repo.rememberCategory(tx, ctx.householdId, itemKey(data.name), category);
+    await repo.updateItem(tx, ctx.householdId, id, data);
+    return item.listId;
   });
 }
 
@@ -109,7 +153,7 @@ export async function generateFromMealPlan(
 
     const merged = new Map<string, repo.ItemValues>();
     for (const ingredient of [...ingredients, ...foods]) {
-      const key = `${normalize(ingredient.name)}|${normalize(ingredient.unit)}`;
+      const key = `${itemKey(ingredient.name)}|${normalize(ingredient.unit)}`;
       const existing = merged.get(key);
       if (existing) {
         existing.quantity =
@@ -129,7 +173,7 @@ export async function generateFromMealPlan(
 
     const current = await repo.listItems(tx, ctx.householdId, id);
     const alreadyThere = new Set(
-      current.filter((i) => !i.checkedAt).map((i) => `${normalize(i.name)}|${normalize(i.unit)}`),
+      current.filter((i) => !i.checkedAt).map((i) => `${itemKey(i.name)}|${normalize(i.unit)}`),
     );
     const toAdd = [...merged.entries()].filter(([key]) => !alreadyThere.has(key)).map(([, item]) => item);
     await repo.insertItems(tx, ctx.householdId, id, toAdd);

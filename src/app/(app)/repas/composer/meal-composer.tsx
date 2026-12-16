@@ -6,7 +6,7 @@ import { Card, CheckboxGroup, Disclosure, Select } from "@/components/ui/form";
 import { composeMealAction } from "@/modules/meals/actions";
 import { MEAL_IDEAS, mealLabel } from "@/modules/meals/foods";
 import { MEAL_FIELD_LABELS, MEAL_SLOT_LABELS } from "@/modules/meals/labels";
-import { MEAL_SLOTS } from "@/modules/meals/validation";
+import { ADULTS_VALUE, MEAL_SLOTS } from "@/modules/meals/validation";
 import { type ComposedMeal, type Food, FoodChoices, MixSummary, useMealMix } from "../food-picker";
 
 type Option = { value: string; label: string };
@@ -55,11 +55,12 @@ export function MealComposer({
               options={MEAL_SLOTS.map((s) => ({ value: s, label: MEAL_SLOT_LABELS[s] }))}
             />
           </div>
+          {/* Composer sert d'abord aux repas de bébé : il est coché d'office (Adultes s'il n'y a pas d'enfant). */}
           <CheckboxGroup
             label="Pour"
             name="childIds"
-            options={kids}
-            defaultValues={kids.length === 1 ? kids.map((k) => k.value) : []}
+            options={[{ value: ADULTS_VALUE, label: "Adultes" }, ...kids]}
+            defaultValues={kids.length === 0 ? [ADULTS_VALUE] : kids.length === 1 ? [kids[0]!.value] : []}
           />
         </ActionForm>
       </Card>

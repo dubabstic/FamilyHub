@@ -7,7 +7,7 @@ import { CheckboxGroup, Field, Select } from "@/components/ui/form";
 import { PillButton, PillGroup } from "@/components/ui/sliding-pill";
 import { saveMealAction } from "@/modules/meals/actions";
 import { MEAL_FIELD_LABELS, MEAL_SLOT_LABELS } from "@/modules/meals/labels";
-import { MEAL_SLOTS } from "@/modules/meals/validation";
+import { ADULTS_VALUE, MEAL_SLOTS } from "@/modules/meals/validation";
 import { type ComposedMeal, type Food, FoodChoices, MixSummary, useMealMix } from "./food-picker";
 
 export type Option = { value: string; label: string };
@@ -18,6 +18,7 @@ export type PlannedMeal = {
   label: string;
   recipeId: string | null;
   notes: string | null;
+  forAdults: boolean;
   children: { id: string; name: string }[];
   foodIds: string[];
 };
@@ -28,6 +29,16 @@ const MODES = [
   { key: "text", label: "Texte libre" },
 ] as const;
 type Mode = (typeof MODES)[number]["key"];
+
+/** Pour qui est un repas : la ligne Adultes ou la ligne Bébé de la semaine. */
+export type Audience = "adults" | "baby";
+
+/** Cases « Pour » cochées d'office : celles du repas, ou celles de la ligne où on l'ajoute. */
+function defaultEaters(meal: PlannedMeal | undefined, audience: Audience, kids: Option[]) {
+  if (meal) return [...(meal.forAdults ? [ADULTS_VALUE] : []), ...meal.children.map((c) => c.id)];
+  if (audience === "adults" || kids.length === 0) return [ADULTS_VALUE];
+  return kids.length === 1 ? [kids[0]!.value] : [];
+}
 
 function modeOf(meal: PlannedMeal | undefined): Mode {
   if (!meal || meal.foodIds.length > 0) return "foods";
@@ -43,9 +54,12 @@ export function MealEditor({
   otherMeals,
   recipes,
   kids,
+  audience,
 }: {
   day: string;
   meal?: PlannedMeal;
+  /** Ligne où l'on ajoute le repas : règle les cases « Pour » d'un nouveau repas. */
+  audience: Audience;
   /** Moments déjà pris ce jour-là, pour proposer le suivant. */
   usedSlots: Slot[];
   foods: Food[];
@@ -135,8 +149,8 @@ export function MealEditor({
       <CheckboxGroup
         label="Pour"
         name="childIds"
-        options={kids}
-        defaultValues={meal ? meal.children.map((c) => c.id) : kids.length === 1 ? kids.map((k) => k.value) : []}
+        options={[{ value: ADULTS_VALUE, label: "Adultes" }, ...kids]}
+        defaultValues={defaultEaters(meal, audience, kids)}
       />
       <Field label="Notes (facultatif)" name="notes" maxLength={500} defaultValue={meal?.notes ?? undefined} />
     </ActionForm>
