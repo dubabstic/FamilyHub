@@ -180,13 +180,13 @@
   box-shadow: 0 10px 28px -14px color-mix(in srgb, var(--color-plum) 35%, transparent);
   border-radius: var(--radius-card);
 }
-/* Cartes d'événement : verre teinté de la couleur de leur catégorie. */
-[data-ui-version="v2"] main [data-tinted-card][data-tone="health"] { background: color-mix(in srgb, var(--color-health-soft) 60%, rgb(255 255 255 / 0.35)); }
-[data-ui-version="v2"] main [data-tinted-card][data-tone="kids"] { background: color-mix(in srgb, var(--color-kids-soft) 60%, rgb(255 255 255 / 0.35)); }
-[data-ui-version="v2"] main [data-tinted-card][data-tone="family"] { background: color-mix(in srgb, var(--color-family-soft) 60%, rgb(255 255 255 / 0.35)); }
-[data-ui-version="v2"] main [data-tinted-card][data-tone="meals"] { background: color-mix(in srgb, var(--color-meals-soft) 60%, rgb(255 255 255 / 0.35)); }
-[data-ui-version="v2"] main [data-tinted-card][data-tone="outing"] { background: color-mix(in srgb, var(--color-outing-soft) 60%, rgb(255 255 255 / 0.35)); }
-[data-ui-version="v2"] main [data-tinted-card][data-tone="school"] { background: color-mix(in srgb, var(--color-school-soft) 60%, rgb(255 255 255 / 0.35)); }
+/* Cartes d'événement : verre teinté de leur catégorie (:not() = même poids que la règle verre au-dessus, pour passer devant). */
+[data-ui-version="v2"] main [data-tinted-card][data-tone="health"]:not(.bg-plum) { background: color-mix(in srgb, var(--color-health) 13%, rgb(255 255 255 / 0.6)); border-color: color-mix(in srgb, var(--color-health) 22%, rgb(255 255 255 / 0.7)); }
+[data-ui-version="v2"] main [data-tinted-card][data-tone="kids"]:not(.bg-plum) { background: color-mix(in srgb, var(--color-kids) 13%, rgb(255 255 255 / 0.6)); border-color: color-mix(in srgb, var(--color-kids) 22%, rgb(255 255 255 / 0.7)); }
+[data-ui-version="v2"] main [data-tinted-card][data-tone="family"]:not(.bg-plum) { background: color-mix(in srgb, var(--color-family) 13%, rgb(255 255 255 / 0.6)); border-color: color-mix(in srgb, var(--color-family) 22%, rgb(255 255 255 / 0.7)); }
+[data-ui-version="v2"] main [data-tinted-card][data-tone="meals"]:not(.bg-plum) { background: color-mix(in srgb, var(--color-meals) 13%, rgb(255 255 255 / 0.6)); border-color: color-mix(in srgb, var(--color-meals) 22%, rgb(255 255 255 / 0.7)); }
+[data-ui-version="v2"] main [data-tinted-card][data-tone="outing"]:not(.bg-plum) { background: color-mix(in srgb, var(--color-outing) 13%, rgb(255 255 255 / 0.6)); border-color: color-mix(in srgb, var(--color-outing) 22%, rgb(255 255 255 / 0.7)); }
+[data-ui-version="v2"] main [data-tinted-card][data-tone="school"]:not(.bg-plum) { background: color-mix(in srgb, var(--color-school) 13%, rgb(255 255 255 / 0.6)); border-color: color-mix(in srgb, var(--color-school) 22%, rgb(255 255 255 / 0.7)); }
 [data-ui-version="v2"] main .divide-y > .bg-surface {
   background: transparent;
 }
