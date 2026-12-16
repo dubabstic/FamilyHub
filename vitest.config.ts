@@ -25,6 +25,7 @@ export default defineConfig({
         process.env.TEST_DATABASE_URL_ADMIN ?? `postgres://familyhub_owner:familyhub_owner@${TEST_DB}`,
       BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-0000",
       BETTER_AUTH_URL: "http://localhost:3000",
+      DOCUMENTS_KEY: "dGVzdC1rZXktdGVzdC1rZXktdGVzdC1rZXktMDAwMDA=",
     },
   },
 });

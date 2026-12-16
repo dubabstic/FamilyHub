@@ -1,6 +1,6 @@
 {
   "id": "70f2dce3-0508-482c-89ef-2764607046d2",
-  "prevId": "856e43ad-bc1e-4393-926f-4484d648e9ab",
+  "prevId": "695eb924-eb32-4509-87de-c7d1c471aeb5",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1538,6 +1538,331 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.child_document": {
+      "name": "child_document",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "household_id": {
+          "name": "household_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "child_id": {
+          "name": "child_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "type": "child_document_category",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mime_type": {
+          "name": "mime_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "size_bytes": {
+          "name": "size_bytes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_on": {
+          "name": "expires_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "uploaded_by_member_id": {
+          "name": "uploaded_by_member_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "key_version": {
+          "name": "key_version",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "iv": {
+          "name": "iv",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content": {
+          "name": "content",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "child_document_child_idx": {
+          "name": "child_document_child_idx",
+          "columns": [
+            {
+              "expression": "household_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "child_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "child_document_household_id_household_id_fk": {
+          "name": "child_document_household_id_household_id_fk",
+          "tableFrom": "child_document",
+          "tableTo": "household",
+          "columnsFrom": [
+            "household_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "child_document_child_fk": {
+          "name": "child_document_child_fk",
+          "tableFrom": "child_document",
+          "tableTo": "child",
+          "columnsFrom": [
+            "household_id",
+            "child_id"
+          ],
+          "columnsTo": [
+            "household_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "child_document_uploader_fk": {
+          "name": "child_document_uploader_fk",
+          "tableFrom": "child_document",
+          "tableTo": "household_member",
+          "columnsFrom": [
+            "household_id",
+            "uploaded_by_member_id"
+          ],
+          "columnsTo": [
+            "household_id",
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "child_document_active": {
+          "name": "child_document_active",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "familyhub_app"
+          ],
+          "using": "\"child_document\".\"household_id\" = nullif(current_setting('app.household_id', true), '')::uuid",
+          "withCheck": "\"child_document\".\"household_id\" = nullif(current_setting('app.household_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.child_document_access": {
+      "name": "child_document_access",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "household_id": {
+          "name": "household_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "child_id": {
+          "name": "child_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "document_title": {
+          "name": "document_title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "child_document_action",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "member_id": {
+          "name": "member_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "child_document_access_child_idx": {
+          "name": "child_document_access_child_idx",
+          "columns": [
+            {
+              "expression": "household_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "child_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "child_document_access_household_id_household_id_fk": {
+          "name": "child_document_access_household_id_household_id_fk",
+          "tableFrom": "child_document_access",
+          "tableTo": "household",
+          "columnsFrom": [
+            "household_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "child_document_access_child_fk": {
+          "name": "child_document_access_child_fk",
+          "tableFrom": "child_document_access",
+          "tableTo": "child",
+          "columnsFrom": [
+            "household_id",
+            "child_id"
+          ],
+          "columnsTo": [
+            "household_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "child_document_access_member_fk": {
+          "name": "child_document_access_member_fk",
+          "tableFrom": "child_document_access",
+          "tableTo": "household_member",
+          "columnsFrom": [
+            "household_id",
+            "member_id"
+          ],
+          "columnsTo": [
+            "household_id",
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "child_document_access_active": {
+          "name": "child_document_access_active",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "familyhub_app"
+          ],
+          "using": "\"child_document_access\".\"household_id\" = nullif(current_setting('app.household_id', true), '')::uuid",
+          "withCheck": "\"child_document_access\".\"household_id\" = nullif(current_setting('app.household_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.food": {
       "name": "food",
       "schema": "",
@@ -2955,6 +3280,27 @@
       "values": [
         "drop_off",
         "pick_up"
+      ]
+    },
+    "public.child_document_action": {
+      "name": "child_document_action",
+      "schema": "public",
+      "values": [
+        "upload",
+        "view",
+        "download",
+        "delete"
+      ]
+    },
+    "public.child_document_category": {
+      "name": "child_document_category",
+      "schema": "public",
+      "values": [
+        "identity",
+        "health",
+        "insurance",
+        "school",
+        "other"
       ]
     },
     "public.food_group": {

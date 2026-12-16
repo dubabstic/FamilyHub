@@ -1,4 +1,5 @@
-import { Cake, Plus, X } from "@/components/icons";
+import { Cake, ChevronRight, Lock, Plus, X } from "@/components/icons";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm } from "@/components/ui/action-form";
@@ -92,6 +93,22 @@ export default async function ChildPage({ params, searchParams }: PageProps<"/en
         {kid.notes ? <p className="text-sm whitespace-pre-line text-ink">{kid.notes}</p> : null}
       </Card>
       </V1Only>
+
+      {can(ctx.role, "documents.read") ? (
+        <Link
+          href={`/enfants/${kid.id}/documents`}
+          className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card hover:bg-muted v2:rounded-3xl"
+        >
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+            <Lock size={18} aria-hidden />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-h3 font-semibold text-ink">Documents</span>
+            <span className="text-meta text-ink-soft">Carte ISI+, mutuelle, vaccins… protégés par mot de passe</span>
+          </span>
+          <ChevronRight size={18} aria-hidden className="shrink-0 text-ink-faint" />
+        </Link>
+      ) : null}
 
       <SegmentedTabs
         label="Fiche de l'enfant"
